@@ -354,7 +354,7 @@ function announceDart(g,r0,r1,th,p){
 function turnWords(g,r1,p){const tm=r1.per[p].turns[r1.per[p].turns.length-1]||0;
   const nx=P(g.players[gameStatus(g).p]).name;
   const sum=g.players.length>1?(tm?`${P(g.players[p]).name}, ${tm} mark${tm===1?'':'s'}.`:`No marks for ${P(g.players[p]).name}.`):(tm?`${tm} mark${tm===1?'':'s'} that round.`:'No marks that round.');
-  const tt=trashTalk(r1.per[p].turns,P(g.players[p]).name);
+  const tt=trashTalk(g,r1.per[p].turns,P(g.players[p]).name);
   return sum+(tt?' '+tt:'')+(g.players.length>1?` Next to shoot, ${nx}.`:` Round ${gameStatus(g).round}.`)}
 /* Trash talk: once a player has scored nothing (no marks, no points) for TRASH_AFTER rounds in a row,
    the announcer has a go at them by name after every scoreless round until they hit something.
@@ -391,12 +391,13 @@ const TRASH=[
   "Right church, wrong pew, {name}.",
   "Shout-out to the drywall for taking one for the team. Thanks, {name}."
 ];
-let trashLast=[];
-function trashTalk(turns,name){if(!db.settings.trash||!turns.length)return'';
+/* Each saying is used at most once per game (remembered on the game, so it survives a reload).
+   Once every saying has been used, the announcer stops trash talking for the rest of that game. */
+function trashTalk(g,turns,name){if(!db.settings.trash||!turns.length)return'';
   let z=0;for(let i=turns.length-1;i>=0&&!turns[i];i--)z++;
   if(z<TRASH_AFTER)return'';
-  let pool=TRASH.map((_,i)=>i).filter(i=>!trashLast.includes(i));if(!pool.length)pool=TRASH.map((_,i)=>i);
-  const i=pool[Math.floor(Math.random()*pool.length)];trashLast.push(i);if(trashLast.length>Math.min(10,TRASH.length-1))trashLast.shift();
+  const used=g.trash||(g.trash=[]);const pool=TRASH.map((_,i)=>i).filter(i=>!used.includes(i));if(!pool.length)return'';
+  const i=pool[Math.floor(Math.random()*pool.length)];used.push(i);
   return TRASH[i].replace(/\{name\}/g,name).replace(/\{rounds\}/g,z)}
 
 /* ======================= navigation ======================= */
