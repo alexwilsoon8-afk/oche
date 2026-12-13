@@ -1,0 +1,75 @@
+# Pull requests: GitHub test-builds Oche and shows a tick or a cross on the PR.
+# Merged into main: GitHub builds and signs Oche, then publishes it to the update site (GitHub Pages).
+# Every copy of Oche then shows the green "New version" banner next time it opens with internet.
+name: Build and publish Oche
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+    paths-ignore: ['**.md']   # changes to the instructions alone don't make a new version
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: oche-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Test build (pull request)
+        if: github.event_name == 'pull_request'
+        shell: pwsh
+        run: ./build-apk.ps1   # signed with a throwaway key; nothing is published
+
+      - name: Signing key
+        if: github.event_name != 'pull_request'
+        shell: pwsh
+        env:
+          KEYSTORE_B64: ${{ secrets.KEYSTORE_B64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+        run: |
+          if (-not $env:KEYSTORE_B64 -or -not $env:KEYSTORE_PASSWORD) { throw 'The KEYSTORE_B64 and KEYSTORE_PASSWORD secrets are missing. See HOW-TO-INSTALL-AND-UPDATE.md.' }
+          [IO.File]::WriteAllBytes("$PWD/android/oche.keystore", [Convert]::FromBase64String($env:KEYSTORE_B64))
+          [IO.File]::WriteAllText("$PWD/android/keystore-password.txt", $env:KEYSTORE_PASSWORD)
+
+      - name: Build and prepare the update
+        if: github.event_name != 'pull_request'
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          # "What's new" = the title of the merged pull request, else the commit's first line
+          $notes = gh api "repos/${{ github.repository }}/commits/${{ github.sha }}/pulls" --jq '.[0].title' 2>$null
+          if (-not $notes -or $notes -eq 'null') { $notes = (git log -1 --format=%s) }
+          ./publish.ps1 -Notes $notes
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+
+      - uses: actions/upload-pages-artifact@v3
+        if: github.event_name != 'pull_request'
+        with:
+          path: site
+
+  publish:
+    if: github.event_name != 'pull_request'
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - id: deploy
+        uses: actions/deploy-pages@v4

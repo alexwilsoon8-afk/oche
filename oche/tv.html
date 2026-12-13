@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Oche · TV Scoreboard</title>
+<style>
+[data-theme=dark]{--bg:#0b0e13;--surface:#151a22;--surface2:#1f2530;--text:#f1f4f8;--muted:#8a94a6;--accent:#2fbf71}
+[data-theme=light]{--bg:#eef1f5;--surface:#ffffff;--surface2:#e6eaf0;--text:#10141a;--muted:#596273;--accent:#149a55}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow:hidden}
+#tv{height:100vh;display:flex;flex-direction:column;padding:3vh 3vw;gap:2vh}
+.hdr{display:flex;align-items:center;gap:2vw;font-size:3.2vh;font-weight:800}
+.hdr .sp{flex:1}
+.hdr .muted{color:var(--muted);font-weight:600}
+.board{flex:1;display:grid;grid-template-rows:auto repeat(7,1fr);gap:1vh;min-height:0}
+.r{display:grid;grid-template-columns:repeat(var(--h),minmax(0,1fr)) 10vw repeat(var(--h2),minmax(0,1fr));gap:1vh;min-height:0}
+.r.multi{grid-template-columns:10vw repeat(var(--n),minmax(0,1fr))}
+.c{background:var(--surface);border-radius:1.4vh;display:grid;place-items:center;min-height:0;transition:background .3s}
+.c.cur{background:color-mix(in srgb,var(--pc) 16%,var(--surface))}
+.c.closed{color:var(--pc)}
+.num{font-size:6vh;font-weight:900;background:var(--surface2)}
+.dead .c{opacity:.3}
+.ph{padding:1.2vh;border:.5vh solid transparent;text-align:center}
+.ph.cur{border-color:var(--pc)}
+.ph .nm{font-size:3.4vh;font-weight:800;color:var(--pc);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.ph .pt{font-size:8vh;font-weight:900;line-height:1;font-variant-numeric:tabular-nums}
+.ph .mp{font-size:2.2vh;color:var(--muted);font-weight:700}
+svg.mk{height:80%;max-height:8vh;aspect-ratio:1;stroke:currentColor;stroke-width:2.6;fill:none;stroke-linecap:round}
+.foot{display:flex;align-items:center;gap:2vw;font-size:3.6vh;font-weight:800}
+.foot .who{flex:1}
+.foot .who small{display:block;font-size:2.4vh;color:var(--muted);font-weight:600}
+.slot{min-width:12vw;height:8vh;border-radius:1.4vh;border:.4vh dashed var(--surface2);display:grid;place-items:center;font-size:4vh;font-weight:900}
+.slot.f{background:var(--surface);border-color:transparent}
+.center{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:2vh}
+.center h1{font-size:9vh;margin:0}
+.center p{font-size:3vh;color:var(--muted);margin:0}
+table{border-collapse:collapse;font-size:3.6vh;min-width:60vw}
+td,th{padding:1.4vh 2vw;text-align:right;font-variant-numeric:tabular-nums}
+th{font-size:2.2vh;color:var(--muted);text-transform:uppercase;letter-spacing:.08em}
+td:first-child,th:first-child{text-align:left}
+tr+tr td{border-top:1px solid var(--surface2)}
+.dot{display:inline-block;width:2.4vh;height:2.4vh;border-radius:50%;margin-right:1.2vw;vertical-align:middle}
+.toast{position:fixed;left:50%;bottom:16vh;transform:translateX(-50%);background:var(--text);color:var(--bg);font-size:4.5vh;font-weight:900;padding:2vh 4vw;border-radius:99px;animation:pop 1.6s forwards}
+@keyframes pop{0%{opacity:0;transform:translate(-50%,2vh)}12%{opacity:1;transform:translate(-50%,0)}80%{opacity:1}100%{opacity:0}}
+</style>
+</head>
+<body>
+<div id="tv"><div class="center"><h1>🎯 Oche</h1><p>Waiting for the phone…</p></div></div>
+<script>
+'use strict';
+const T=[20,19,18,17,16,15,25];
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const f2=x=>(x||0).toFixed(2),pct=x=>Math.round((x||0)*100)+'%';
+function mk(m){if(!m)return'';let s='<svg viewBox="0 0 24 24" class="mk">';if(m>=1)s+='<line x1="5" y1="19" x2="19" y2="5"/>';if(m>=2)s+='<line x1="5" y1="5" x2="19" y2="19"/>';if(m>=3)s+='<circle cx="12" cy="12" r="10.5"/>';return s+'</svg>'}
+const el=document.getElementById('tv');let lastKey='';
+function draw(d){
+  document.documentElement.dataset.theme=d.theme||'dark';
+  if(d.view==='game'){
+    const n=d.players.length,two=n===2;
+    // turn change toast
+    const key=d.round+':'+d.cur;if(lastKey&&key!==lastKey&&d.dart===0&&n>1)toast(d.players[d.cur].name+' to throw');lastKey=key;
+    const ph=(p,i)=>`<div class="c ph ${i===d.cur?'cur':''}" style="--pc:${p.color}"><div class="nm">${esc(p.name)}</div><div class="pt">${d.noscore?p.closed+'/7':p.pts}</div><div class="mp">Accuracy ${p.hit==null?'–':Math.round(p.hit*100)+'%'}</div></div>`;
+    const cell=(p,i,t)=>`<div class="c ${i===d.cur?'cur':''} ${p.marks[t]>=3?'closed':''}" style="--pc:${p.color}">${mk(p.marks[t])}</div>`;
+    let h=`<div class="hdr"><span>🎯 Round ${d.round}</span><span class="muted">${esc(d.mode)} Cricket</span><span class="sp"></span></div><div class="board">`;
+    if(two){const [a,b]=d.players;
+      h+=`<div class="r" style="--h:1;--h2:1">${ph(a,0)}<div></div>${ph(b,1)}</div>`;
+      T.forEach(t=>{const dead=d.players.every(p=>p.marks[t]>=3);h+=`<div class="r ${dead?'dead':''}" style="--h:1;--h2:1">${cell(a,0,t)}<div class="c num">${t===25?'B':t}</div>${cell(b,1,t)}</div>`});
+    }else{
+      h+=`<div class="r multi" style="--n:${n}"><div></div>${d.players.map(ph).join('')}</div>`;
+      T.forEach(t=>{const dead=d.players.every(p=>p.marks[t]>=3);h+=`<div class="r multi ${dead?'dead':''}" style="--n:${n}"><div class="c num">${t===25?'B':t}</div>${d.players.map((p,i)=>cell(p,i,t)).join('')}</div>`});
+    }
+    h+='</div>';
+    const cp=d.players[d.cur];
+    h+=`<div class="foot"><span class="dot" style="background:${cp.color}"></span><div class="who">${esc(cp.name)} to throw<small>${d.last?esc(d.last.name)+' threw '+d.last.darts.join(' · '):'Dart '+(d.dart+1)+' of 3'}</small></div>${[0,1,2].map(k=>d.turn[k]?`<div class="slot f">${esc(d.turn[k])}</div>`:'<div class="slot"></div>').join('')}</div>`;
+    el.innerHTML=h;return}
+  lastKey='';
+  if(d.view==='results'){
+    el.innerHTML=`<div class="center"><div style="font-size:12vh">${d.solo?'🎯':'🏆'}</div><h1 style="color:${d.color}">${esc(d.winner)} ${d.solo?'finished!':'wins!'}</h1>
+    <table><tr><th>Player</th><th>MPR</th><th>Hit %</th><th>Trebles</th><th>Score</th></tr>${d.players.map(p=>`<tr><td><span class="dot" style="background:${p.color}"></span>${esc(p.name)}${p.win&&!d.solo?' 🏆':''}</td><td>${f2(p.mpr)}</td><td>${pct(p.hit)}</td><td>${p.t}</td><td>${p.pts}</td></tr>`).join('')}</table></div>`;return}
+  el.innerHTML=`<div class="center"><h1>🎯 Oche</h1>${d.board&&d.board.length?`<p>Family leaderboard</p><table><tr><th>Player</th><th>Games</th><th>Wins</th><th>Win %</th><th>MPR</th></tr>${d.board.map(p=>`<tr><td><span class="dot" style="background:${p.color}"></span>${esc(p.name)}</td><td>${p.games}</td><td>${p.wins}</td><td>${p.multi?pct(p.win):'–'}</td><td>${f2(p.mpr)}</td></tr>`).join('')}</table>`:'<p>Start a game on the phone</p>'}</div>`;
+}
+function toast(m){const t=document.createElement('div');t.className='toast';t.textContent=m;document.body.appendChild(t);setTimeout(()=>t.remove(),1700)}
+function handle(s){try{draw(JSON.parse(s))}catch(e){}}
+// 1) Cast / Presentation API receiver
+if(navigator.presentation&&navigator.presentation.receiver){
+  navigator.presentation.receiver.connectionList.then(list=>{
+    const add=c=>{c.onmessage=e=>handle(e.data);try{c.send('hello')}catch(e){}};
+    list.connections.forEach(add);list.onconnectionavailable=e=>add(e.connection);
+  });
+}
+// 2) Same-device second screen / browser tab
+const saved=localStorage.getItem('oche.tv');if(saved&&!(navigator.presentation&&navigator.presentation.receiver))handle(saved);
+addEventListener('storage',e=>{if(e.key==='oche.tv'&&e.newValue)handle(e.newValue)});
+</script>
+</body>
+</html>

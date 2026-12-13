@@ -1,0 +1,13 @@
+# The signing key: never upload. GitHub gets it as an encrypted secret instead.
+android/oche.keystore
+android/keystore-password.txt
+*.keystore
+*.jks
+
+# Build output
+android/build/
+Oche.apk
+Oche.apk.idsig
+site/
+.publish-state.json
+.netlify/

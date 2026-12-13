@@ -1,0 +1,688 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<meta name="theme-color" content="#0e1116" id="metaTheme">
+<meta name="mobile-web-app-capable" content="yes">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png" type="image/png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<title>Oche · Cricket Darts</title>
+<style>
+:root{--r:14px}
+[data-theme=dark]{--bg:#0e1116;--surface:#171b22;--surface2:#222834;--surface3:#2b3240;--text:#eef1f5;--muted:#8d96a7;--line:#2a313d;--accent:#2fbf71;--accent-ink:#03150b;--red:#ef5350;--red-bg:#3a1d20;--green-bg:#163325;--gold:#f5b942;--shadow:0 6px 24px rgba(0,0,0,.35)}
+[data-theme=light]{--bg:#f2f4f7;--surface:#ffffff;--surface2:#eceff3;--surface3:#e1e5eb;--text:#12161c;--muted:#5d6676;--line:#dde2e9;--accent:#149a55;--accent-ink:#ffffff;--red:#d93a3a;--red-bg:#fbe4e4;--green-bg:#dcf3e6;--gold:#c98a0a;--shadow:0 6px 20px rgba(20,30,50,.10)}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;-webkit-font-smoothing:antialiased}
+body{overscroll-behavior:none;touch-action:manipulation}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;touch-action:manipulation}
+input{font:inherit;color:inherit}
+#app{min-height:100%;max-width:620px;margin:0 auto;display:flex;flex-direction:column}
+.top{display:flex;align-items:center;gap:10px;padding:12px 16px 8px;padding-top:calc(12px + env(safe-area-inset-top))}
+.top h1{font-size:22px;margin:0;font-weight:800;letter-spacing:-.02em;flex:1}
+.logo{display:flex;align-items:center;gap:10px;flex:1}
+.logo h1{flex:none}
+.page{flex:1;padding:6px 16px calc(96px + env(safe-area-inset-bottom))}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:14px;margin-bottom:12px}
+.card h2,.sec{font-size:13px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);margin:0 0 10px;font-weight:700}
+.sec{margin:18px 2px 8px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:0 18px;border-radius:12px;background:var(--surface2);font-weight:700;font-size:16px}
+.btn.primary{background:var(--accent);color:var(--accent-ink)}
+.btn.danger{background:var(--red);color:#fff}
+.btn.block{display:flex;width:100%}
+.btn.big{min-height:60px;font-size:18px;border-radius:16px}
+.btn:disabled{opacity:.4}
+.btn.sm{min-height:36px;padding:0 12px;font-size:14px;border-radius:10px}
+.icon-btn{width:44px;height:44px;border-radius:12px;display:grid;place-items:center;background:var(--surface2)}
+.icon-btn svg,.btn svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.icon-btn.on{background:var(--accent);color:var(--accent-ink)}
+.muted{color:var(--muted)}
+.row{display:flex;align-items:center;gap:10px}
+.grow{flex:1;min-width:0}
+.dot{width:12px;height:12px;border-radius:50%;flex:none}
+.empty{text-align:center;color:var(--muted);padding:28px 10px}
+nav.tabs{position:fixed;left:0;right:0;bottom:0;background:var(--surface);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom);z-index:5}
+nav.tabs .in{max-width:620px;margin:0 auto;display:flex}
+nav.tabs button{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;padding:9px 0 8px;font-size:12px;color:var(--muted);font-weight:600}
+nav.tabs button svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+nav.tabs button.on{color:var(--accent)}
+.hero{background:linear-gradient(135deg,var(--accent),#0e7a45);color:#fff;border:0}
+.hero .btn{background:rgba(255,255,255,.95);color:#0b3d24}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{position:relative;display:flex;align-items:center;gap:8px;padding:10px 14px;border-radius:999px;background:var(--surface2);font-weight:600;border:2px solid transparent}
+.chip.sel{border-color:var(--accent);background:var(--green-bg)}
+.chip .ord{position:absolute;top:-7px;right:-5px;background:var(--accent);color:var(--accent-ink);font-size:11px;font-weight:800;width:20px;height:20px;border-radius:50%;display:grid;place-items:center}
+.seg{display:flex;background:var(--surface2);border-radius:12px;padding:4px;gap:4px}
+.seg button{flex:1;padding:10px 6px;border-radius:9px;font-weight:700;font-size:14px;color:var(--muted)}
+.seg button.on{background:var(--surface);color:var(--text);box-shadow:var(--shadow)}
+.field{display:flex;gap:8px}
+.field input{flex:1;min-width:0;height:48px;border-radius:12px;border:1px solid var(--line);background:var(--surface2);padding:0 14px;outline:none}
+.field input:focus{border-color:var(--accent)}
+.switch{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 0}
+.tog{width:50px;height:30px;border-radius:99px;background:var(--surface3);position:relative;flex:none;transition:.2s}
+.tog::after{content:"";position:absolute;top:3px;left:3px;width:24px;height:24px;border-radius:50%;background:#fff;transition:.2s;box-shadow:0 1px 3px rgba(0,0,0,.3)}
+.tog.on{background:var(--accent)}.tog.on::after{left:23px}
+/* stats */
+.tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.tile{background:var(--surface2);border-radius:12px;padding:10px}
+.tile b{display:block;font-size:22px;font-weight:800;letter-spacing:-.02em}
+.tile span{font-size:12px;color:var(--muted);font-weight:600}
+.tile.hl{background:var(--green-bg)}
+table.lb{width:100%;border-collapse:collapse;font-size:14px}
+.lb th{font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);text-align:right;padding:6px 4px;font-weight:700}
+.lb td{padding:10px 4px;text-align:right;border-top:1px solid var(--line);font-variant-numeric:tabular-nums}
+.lb th:first-child,.lb td:first-child{text-align:left}
+.lb td:first-child{font-weight:700}
+.bars .b{display:grid;grid-template-columns:44px 1fr 44px;align-items:center;gap:8px;margin:6px 0;font-size:14px;font-weight:700}
+.bars .track{height:12px;background:var(--surface2);border-radius:6px;overflow:hidden}
+.bars .fill{height:100%;border-radius:6px}
+.bars .v{text-align:right;color:var(--muted);font-variant-numeric:tabular-nums}
+.trend svg{width:100%;height:110px;display:block}
+.game-item{display:flex;gap:12px;align-items:center;padding:12px 0;border-top:1px solid var(--line)}
+.game-item:first-child{border-top:0}
+.pill{font-size:11px;font-weight:800;padding:3px 8px;border-radius:99px;background:var(--surface2);color:var(--muted);text-transform:uppercase;letter-spacing:.05em}
+.pill.win{background:var(--green-bg);color:var(--accent)}
+.up{color:var(--accent)}.down{color:var(--red)}
+/* modal */
+#modal:empty{display:none}
+.scrim{position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:20;display:flex;align-items:flex-end;justify-content:center;animation:fade .15s}
+.sheet{background:var(--surface);width:100%;max-width:520px;border-radius:20px 20px 0 0;padding:20px 18px calc(18px + env(safe-area-inset-bottom));animation:up .2s ease-out;max-height:88vh;overflow:auto}
+.sheet h3{margin:0 0 8px;font-size:20px}
+.sheet p{margin:0 0 14px;color:var(--muted);line-height:1.45}
+.sheet ol{color:var(--muted);line-height:1.55;padding-left:20px;margin:0 0 14px}
+.sheet ol b{color:var(--text)}
+.sheet .acts{display:flex;gap:10px;margin-top:14px}
+.sheet .acts .btn{flex:1}
+.sheet .picks{display:flex;flex-direction:column;gap:8px}
+@keyframes fade{from{opacity:0}}@keyframes up{from{transform:translateY(40px);opacity:.5}}
+.toast{position:fixed;left:50%;top:calc(16px + env(safe-area-inset-top));transform:translateX(-50%);background:var(--text);color:var(--bg);padding:10px 18px;border-radius:99px;font-weight:700;z-index:30;box-shadow:var(--shadow);animation:fade .2s;pointer-events:none}
+/* game */
+.game{height:100vh;height:100dvh;display:flex;flex-direction:column;padding-top:env(safe-area-inset-top);padding-bottom:env(safe-area-inset-bottom)}
+.gbar{display:flex;align-items:center;gap:8px;padding:8px 10px}
+.gbar .ttl{flex:1;font-weight:800;font-size:16px;text-align:center}
+.gbar .ttl small{display:block;font-size:12px;color:var(--muted);font-weight:600}
+.board{flex:1;min-height:0;display:grid;grid-template-rows:auto repeat(7,minmax(40px,1fr));gap:4px;padding:0 8px 4px}
+.brow{display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr)) 54px 54px;gap:4px;min-height:0}
+.brow.head{height:auto}
+.brow>*{min-height:0}
+.ph{border-radius:10px;padding:6px 4px;text-align:center;background:var(--surface);border:2px solid transparent;overflow:hidden}
+.ph.cur{border-color:var(--pc);background:color-mix(in srgb,var(--pc) 14%,var(--surface))}
+.ph .nm{font-size:12px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--pc)}
+.ph .pt{font-size:22px;font-weight:800;font-variant-numeric:tabular-nums;line-height:1.1}
+.ph .mp{font-size:10px;color:var(--muted);font-weight:600}
+.hb.rb{grid-column:span 2;background:var(--red-bg);color:var(--red);font-size:13px;letter-spacing:.04em}
+/* player box = number button; fills a third per mark, left to right */
+.cell{--fill:0%;position:relative;display:grid;place-items:center;border-radius:10px;border:2px solid transparent;overflow:hidden;color:var(--text);font-weight:800;font-size:22px;
+  background:linear-gradient(to right,color-mix(in srgb,var(--pc) 42%,var(--surface)) var(--fill),var(--surface) var(--fill));transition:transform .06s}
+.cell .lb{position:relative;line-height:1.1;text-align:center}
+.cell.f1{--fill:33.34%}.cell.f2{--fill:66.67%}
+.cell.f3{background:var(--pc);color:#fff;box-shadow:inset 0 0 0 2px color-mix(in srgb,#fff 25%,transparent)}
+.cell.cur{border-color:var(--pc)}
+.cell.f3.cur{border-color:var(--text)}
+.cell:active{transform:scale(.95);filter:brightness(1.12)}
+.bull .cell{font-size:10.5px;letter-spacing:.04em}
+.cell.split{display:block;padding:0;container-type:inline-size}
+.bw{display:grid;grid-template-columns:1fr 1fr;width:100%;height:100%}
+.cell.split:active{transform:none;filter:none}
+.bh{position:relative;display:grid;place-items:center;height:100%;background:transparent;color:inherit;font:inherit;font-weight:800;transition:transform .06s}
+.bh:active{transform:scale(.93);background:color-mix(in srgb,var(--text) 10%,transparent)}
+.bh.r{border-left:2px solid color-mix(in srgb,var(--text) 18%,transparent)}
+/* labels shrink to fit narrow boxes */
+.bh .lb{font-size:min(1em,11cqw)}
+/* portrait with many players: Green on top, Red below */
+@media (orientation:portrait){@container (max-width:150px){.bw{grid-template-columns:1fr;grid-template-rows:1fr 1fr}.bh.r{border-left:0;border-top:2px solid color-mix(in srgb,var(--text) 18%,transparent)}.bh .lb br{display:none}.bh .lb{white-space:nowrap;font-size:min(13px,14cqw)}}}
+.cell.f0 .bh.g .lb{color:var(--accent)}
+.cell:not(.f3) .bh.r .lb{color:var(--red)}
+/* the fill can stop part-way under a label, so labels sit on their own small backing and stay readable on any fill */
+.cell.split:not(.f3) .bh .lb{background:color-mix(in srgb,var(--surface) 88%,transparent);padding:2px 5px;border-radius:6px}
+/* closed by everyone: grey, hatched, number struck through but still readable & tappable */
+.brow.dead .cell{background:repeating-linear-gradient(135deg,var(--surface),var(--surface) 6px,var(--surface2) 6px,var(--surface2) 12px);color:var(--muted);box-shadow:none;border-color:transparent}
+.brow.dead .cell .lb,.brow.dead .cell .bh .lb{color:var(--muted);text-decoration:line-through;text-decoration-thickness:3px;text-decoration-color:var(--red)}
+.brow.dead .cell.cur{border-color:color-mix(in srgb,var(--muted) 60%,transparent)}
+.brow.dead .cell::after{content:"CLOSED";position:absolute;bottom:2px;left:0;right:0;text-align:center;font-size:8px;letter-spacing:.08em;color:var(--red);font-weight:800}
+.brow.dead .hb{background:repeating-linear-gradient(135deg,var(--surface),var(--surface) 6px,var(--surface2) 6px,var(--surface2) 12px);color:var(--muted);font-weight:600}
+.hb{border-radius:10px;font-weight:800;font-size:16px;background:var(--surface2);min-height:0;transition:transform .06s}
+.hb:active{transform:scale(.94);filter:brightness(1.2)}
+.hb.d{background:var(--green-bg);color:var(--accent)}
+.hb.t{background:var(--red-bg);color:var(--red)}
+.hb.x{visibility:hidden}
+.turn{display:flex;align-items:center;gap:8px;padding:8px 10px 6px}
+.turn .who{flex:1;min-width:0;font-weight:800;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.turn .who small{display:block;color:var(--muted);font-weight:600;font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.slot{width:60px;height:40px;border-radius:10px;border:2px dashed var(--line);display:grid;place-items:center;font-weight:800;font-size:14px;text-align:center;line-height:1.05;padding:0 2px}
+.slot.gb{color:var(--accent);font-size:11px}.slot.rb{color:var(--red);font-size:11px}
+.slot.f{border-style:solid;border-color:transparent;background:var(--surface2)}
+.slot.next{border-color:var(--accent)}
+.slot.miss{color:var(--muted)}
+.gacts{display:grid;grid-template-columns:1fr 2fr 1fr;gap:8px;padding:4px 10px 10px}
+.gacts .btn{min-height:58px;flex-direction:column;gap:0;font-size:14px}
+.gacts .out{background:var(--surface3);font-size:22px;letter-spacing:.06em}
+.gacts .out small{font-size:11px;letter-spacing:0;color:var(--muted);font-weight:600}
+/* results */
+.trophy{text-align:center;padding:24px 0 8px}
+.trophy .big{font-size:56px;line-height:1}
+.trophy h2{font-size:28px;margin:10px 0 4px}
+@media (max-height:680px){.mk{width:24px;height:24px}.ph .pt{font-size:18px}.gacts .btn{min-height:50px}.slot{height:34px}}
+/* tablets */
+@media (min-width:700px){
+ #app:has(.game){max-width:none}
+ .board{gap:6px;padding:0 14px}
+ .board{gap:6px}
+ .brow{grid-template-columns:repeat(var(--n),minmax(0,1fr)) 88px 88px;gap:6px}
+ .brow.head{height:auto}
+ .cell{font-size:30px}.bull .cell{font-size:14px}.brow.dead .cell::after{font-size:10px}
+ .hb{font-size:24px}.hb.rb{font-size:18px}
+ .mk{width:40px;height:40px}
+ .ph{padding:8px 6px}.ph .nm{font-size:16px}.ph .pt{font-size:32px}.ph .mp{font-size:12px}
+ .gbar{padding:12px 14px}.gbar .ttl{font-size:20px}.gbar .ttl small{font-size:14px}
+ .turn{padding:16px 14px 10px}.turn .who{font-size:20px}.turn .who small{font-size:14px}
+ .slot{width:100px;height:54px;font-size:20px}.slot.gb,.slot.rb{font-size:15px}
+ .gacts{padding:8px 14px 16px;gap:12px}.gacts .btn{min-height:80px;font-size:17px}.gacts .out{font-size:30px}.gacts .out small{font-size:13px}
+}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<div id="modal"></div>
+<script>
+'use strict';
+/* When running inside the Oche Android app, the app provides this bridge (speech, screen-on, files, updates). */
+const NATIVE=window.OcheAndroid||null;
+/* ======================= data ======================= */
+const TARGETS=[20,19,18,17,16,15,25];
+const COLORS=['#3b82f6','#ef4444','#22c55e','#f59e0b','#a855f7','#14b8a6','#ec4899','#94a3b8'];
+const MODES={standard:{n:'Standard',d:'Close 15–20 and Bull. Extra hits on a number you own score points for you. Win by closing everything with the most points.'},
+  cutthroat:{n:'Cut-throat',d:'Extra hits give points to opponents who haven’t closed that number. Close everything with the fewest points to win.'},
+  noscore:{n:'No points',d:'Pure race: first player to close 15–20 and Bull wins.'}};
+const KEY='oche.v1';
+let db=load();
+function load(){try{const d=JSON.parse(localStorage.getItem(KEY));if(d&&d.players){d.settings=Object.assign(defSettings(),d.settings);return d}}catch(e){}return{players:[],games:[],current:null,settings:defSettings()}}
+function defSettings(){return{theme:'system',haptics:true,awake:true,voice:true,voiceURI:'',rate:1}}
+function save(){localStorage.setItem(KEY,JSON.stringify(db))}
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const P=id=>db.players.find(p=>p.id===id)||{id,name:'Unknown',color:'#888'};
+const f2=x=>(x||0).toFixed(2);
+const pct=x=>Math.round((x||0)*100)+'%';
+const tl=t=>t===25?'Bull':String(t);
+function dartLabel(th){if(!th.t)return'OUT';if(th.t===25)return th.m===2?'Red Bull':'Green Bull';return['','','D','T'][th.m]+th.t}
+function fmtDate(ts){const d=new Date(ts);return d.toLocaleDateString(undefined,{day:'numeric',month:'short'})+' · '+d.toLocaleTimeString(undefined,{hour:'numeric',minute:'2-digit'})}
+
+/* ======================= engine ======================= */
+const blankMarks=()=>({20:0,19:0,18:0,17:0,16:0,15:0,25:0});
+const allClosed=mk=>TARGETS.every(t=>mk[t]>=3);
+const rcache=new Map();
+function replay(g){
+  if(g.finished){const c=rcache.get(g.id);if(c&&c.len===g.throws.length)return c.r}
+  const n=g.players.length,mode=g.mode;
+  const marks=g.players.map(blankMarks),pts=Array(n).fill(0);
+  const per=g.players.map(()=>({darts:0,hits:0,raw:0,eff:0,s:0,d:0,t:0,miss:0,bulls:0,byT:blankMarks(),turns:[]}));
+  let winner=null;
+  g.throws.forEach((th,i)=>{
+    if(winner!==null)return;
+    const p=Math.floor(i/3)%n,A=per[p];
+    if(i%3===0)A.turns.push(0);
+    A.darts++;let eff=0;
+    if(!th.t)A.miss++;
+    else{
+      A.hits++;A.raw+=th.m;A.byT[th.t]+=th.m;
+      if(th.m===1)A.s++;else if(th.m===2)A.d++;else A.t++;
+      if(th.t===25)A.bulls++;
+      const cur=marks[p][th.t],close=Math.min(th.m,3-cur);marks[p][th.t]=cur+close;eff=close;
+      const extra=th.m-close;
+      if(extra>0&&mode!=='noscore'){
+        const open=[];for(let o=0;o<n;o++)if(o!==p&&marks[o][th.t]<3)open.push(o);
+        if(open.length){eff+=extra;const v=extra*th.t;if(mode==='cutthroat')open.forEach(o=>pts[o]+=v);else pts[p]+=v}
+      }
+    }
+    A.eff+=eff;A.turns[A.turns.length-1]+=eff;
+    const order=[p];for(let o=0;o<n;o++)if(o!==p)order.push(o);
+    for(const q of order){
+      if(!allClosed(marks[q]))continue;
+      const others=pts.filter((_,o)=>o!==q);
+      if(mode==='noscore'||!others.length||(mode==='cutthroat'?pts[q]<=Math.min(...others):pts[q]>=Math.max(...others))){winner=q;break}
+    }
+  });
+  per.forEach(A=>{A.mpr=A.darts?A.eff/A.darts*3:0;A.best=0;A.five=0;A.nine=0;A.turns.forEach(x=>{if(x>A.best)A.best=x;if(x>=5)A.five++;if(x>=9)A.nine++});A.rounds=A.turns.length;A.hitPct=A.darts?A.hits/A.darts:0});
+  const r={marks,pts,per,winner,n};
+  if(g.finished)rcache.set(g.id,{len:g.throws.length,r});
+  return r;
+}
+
+/* ======================= stats ======================= */
+function finishedGames(){return db.games.slice().sort((a,b)=>a.finished-b.finished)}
+function statsFor(pid,range){
+  let games=finishedGames().filter(g=>g.players.includes(pid));
+  if(range==='10')games=games.slice(-10);
+  if(range==='30')games=games.filter(g=>g.finished>Date.now()-30*864e5);
+  const A={games:games.length,multi:0,wins:0,darts:0,eff:0,hits:0,miss:0,s:0,d:0,t:0,bulls:0,byT:blankMarks(),bestMpr:0,best:0,five:0,nine:0,rounds:0,trend:[],h2h:{},streak:0};
+  games.forEach(g=>{
+    const r=replay(g),i=g.players.indexOf(pid),X=r.per[i];
+    ['darts','eff','hits','miss','s','d','t','bulls','five','nine','rounds'].forEach(k=>A[k]+=X[k]);
+    TARGETS.forEach(t=>A.byT[t]+=X.byT[t]);
+    if(X.mpr>A.bestMpr)A.bestMpr=X.mpr;if(X.best>A.best)A.best=X.best;
+    A.trend.push(X.mpr);
+    if(g.players.length>1){A.multi++;if(g.winner===pid)A.wins++;
+      g.players.forEach(o=>{if(o===pid)return;const h=A.h2h[o]||(A.h2h[o]={w:0,l:0,n:0});h.n++;if(g.winner===pid)h.w++;else if(g.winner===o)h.l++})}
+  });
+  for(let k=games.length-1;k>=0;k--){if(games[k].players.length<2)continue;if(games[k].winner===pid)A.streak++;else break}
+  A.mpr=A.darts?A.eff/A.darts*3:0;A.hitPct=A.darts?A.hits/A.darts:0;A.missPct=A.darts?A.miss/A.darts:0;A.winPct=A.multi?A.wins/A.multi:0;
+  return A;
+}
+
+/* ======================= ui state ======================= */
+const S={view:'home',setup:{sel:[],mode:'standard',random:false},statsPid:null,range:'all',open:null,lastId:null};
+const app=document.getElementById('app'),modal=document.getElementById('modal');
+const I={
+  play:'<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.2"/></svg>',
+  stats:'<svg viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>',
+  hist:'<svg viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5M12 7v5l3 2"/></svg>',
+  set:'<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>',
+  back:'<svg viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6"/></svg>',
+  undo:'<svg viewBox="0 0 24 24"><path d="M9 14L4 9l5-5"/><path d="M4 9h11a5 5 0 0 1 0 10h-3"/></svg>',
+  next:'<svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg>',
+  sun:'<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>',
+  moon:'<svg viewBox="0 0 24 24"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>',
+  cast:'<svg viewBox="0 0 24 24"><path d="M2 16.1A5 5 0 0 1 5.9 20M2 12.05A9 9 0 0 1 9.95 20M2 8V6a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-6"/><path d="M2 20h.01"/></svg>',
+  more:'<svg viewBox="0 0 24 24"><circle cx="12" cy="5" r="1.4"/><circle cx="12" cy="12" r="1.4"/><circle cx="12" cy="19" r="1.4"/></svg>',
+  plus:'<svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>',
+  spk:'<svg viewBox="0 0 24 24"><path d="M11 5L6 9H2v6h4l5 4V5z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M19 5a10 10 0 0 1 0 14"/></svg>',
+  mute:'<svg viewBox="0 0 24 24"><path d="M11 5L6 9H2v6h4l5 4V5z"/><path d="M23 9l-6 6M17 9l6 6"/></svg>'
+};
+function markSVG(m){if(!m)return'';let s='<svg viewBox="0 0 24 24" class="mk">';if(m>=1)s+='<line x1="5" y1="19" x2="19" y2="5"/>';if(m>=2)s+='<line x1="5" y1="5" x2="19" y2="19"/>';if(m>=3)s+='<circle cx="12" cy="12" r="10.5"/>';return s+'</svg>'}
+
+/* ======================= theme ======================= */
+const mq=matchMedia('(prefers-color-scheme: dark)');
+function themeNow(){const t=db.settings.theme;if(t!=='system')return t;if(NATIVE)try{return NATIVE.isNight()?'dark':'light'}catch(e){}return mq.matches?'dark':'light'}
+function applyTheme(){const t=themeNow();document.documentElement.dataset.theme=t;document.getElementById('metaTheme').content=t==='dark'?'#0e1116':'#f2f4f7';if(NATIVE)try{NATIVE.setTheme(t)}catch(e){}pushTV()}
+window.ocheSysTheme=()=>{applyTheme();render()};
+mq.addEventListener&&mq.addEventListener('change',applyTheme);
+
+/* ======================= helpers ======================= */
+function buzz(ms=12){if(!db.settings.haptics)return;if(NATIVE){try{NATIVE.haptic()}catch(e){}return}if(navigator.vibrate)try{navigator.vibrate(ms)}catch(e){}}
+let toastT;function toast(msg){document.querySelectorAll('.toast').forEach(e=>e.remove());const d=document.createElement('div');d.className='toast';d.textContent=msg;document.body.appendChild(d);clearTimeout(toastT);toastT=setTimeout(()=>d.remove(),1600)}
+let modalRes=null;
+function ask(o){return new Promise(res=>{modalRes=res;modal.innerHTML=`<div class="scrim" onclick="if(event.target===this)closeModal(false)"><div class="sheet">
+<h3>${esc(o.title)}</h3>${o.html||(o.body?`<p>${esc(o.body)}</p>`:'')}
+${o.input!=null?`<div class="field"><input id="mIn" maxlength="20" value="${esc(o.input)}" placeholder="${esc(o.ph||'')}" autocomplete="off"></div>`:''}
+<div class="acts">${o.noCancel?'':'<button class="btn" data-a="mCancel">Cancel</button>'}<button class="btn ${o.danger?'danger':'primary'}" data-a="mOk">${esc(o.ok||'OK')}</button></div></div></div>`;
+const inp=document.getElementById('mIn');if(inp){inp.focus();inp.select();inp.onkeydown=e=>{if(e.key==='Enter')closeModal(true)}}})}
+/* a sheet of options; resolves with the picked value, or null on Cancel. items: [value,label,'danger'?,dotColour?] */
+function choose(title,items){return new Promise(res=>{modalRes=res;modal.innerHTML=`<div class="scrim" onclick="if(event.target===this)closeModal(false)"><div class="sheet">
+<h3>${esc(title)}</h3><div class="picks">${items.map(([v,l,k,c])=>`<button class="btn block ${k||''}" data-a="mPick" data-v="${esc(v)}">${c?`<span class="dot" style="background:${c}"></span>`:''}${esc(l)}</button>`).join('')}</div>
+<div class="acts"><button class="btn" data-a="mCancel">Cancel</button></div></div></div>`})}
+function closeModal(ok){const inp=document.getElementById('mIn');const v=ok?(inp?inp.value.trim():true):null;modal.innerHTML='';const r=modalRes;modalRes=null;r&&r(v)}
+let wake=null;
+async function keepAwake(on){if(NATIVE){try{NATIVE.keepAwake(!!(on&&db.settings.awake))}catch(e){}return}try{if(on&&db.settings.awake&&'wakeLock' in navigator){if(!wake)wake=await navigator.wakeLock.request('screen');wake.onrelease=()=>{wake=null}}else if(!on&&wake){await wake.release();wake=null}}catch(e){}}
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&S.view==='game')keepAwake(true)});
+
+/* ======================= announcer (speech) ======================= */
+const WEBSPEECH='speechSynthesis' in window;
+const canSpeak=!!NATIVE||WEBSPEECH;
+const ACCENTS={'en-GB':'British','en-US':'American','en-AU':'Australian','en-IN':'Indian','en-ZA':'South African','en-IE':'Irish','en-NZ':'New Zealand','en-CA':'Canadian','en-NG':'Nigerian','en-SG':'Singaporean','en-KE':'Kenyan','en-PH':'Filipino','en-GH':'Ghanaian','en-TZ':'Tanzanian'};
+const ACC_ORDER=['en-ZA','en-GB','en-AU','en-IE','en-NZ','en-US','en-CA','en-IN'];
+/* every English voice the device offers, as {id,lang,gender,engine} */
+function voices(){let vs=[];
+  if(NATIVE){try{vs=JSON.parse(NATIVE.voices())}catch(e){vs=[]}}
+  else if(WEBSPEECH)vs=speechSynthesis.getVoices().filter(v=>/^en/i.test(v.lang)).map(v=>({id:v.voiceURI,lang:v.lang.replace('_','-'),gender:/female|woman|zira|hazel|susan|libby|sonia|leah/i.test(v.name)?'Female':/male|george|ryan|david|guy|luke|mark/i.test(v.name)?'Male':'',engine:v.name}));
+  const rank=l=>{const i=ACC_ORDER.indexOf(l);return i<0?99:i};
+  vs.sort((a,b)=>rank(a.lang)-rank(b.lang)||a.lang.localeCompare(b.lang)||(b.gender==='Male')-(a.gender==='Male'));
+  const seen={};vs.forEach(v=>{v.accent=ACCENTS[v.lang]||v.lang;const k=v.accent+'|'+v.gender;seen[k]=(seen[k]||0)+1;v.n=seen[k]});
+  vs.forEach(v=>{const k=v.accent+'|'+v.gender;v.label=`${v.accent} · ${v.gender||'Voice'}${seen[k]>1?' '+v.n:''}`});
+  return vs}
+/* default: a South African male voice if the device has one, else a British male voice */
+function pickVoice(){const vs=voices();return vs.find(v=>v.id===db.settings.voiceURI)||vs.find(v=>v.lang==='en-ZA'&&v.gender==='Male')||vs.find(v=>v.lang==='en-GB'&&v.gender==='Male')||vs.find(v=>v.lang==='en-GB')||vs[0]||null}
+if(WEBSPEECH&&!NATIVE){speechSynthesis.getVoices();speechSynthesis.onvoiceschanged=()=>{if(S.view==='settings')render()}}
+window.ocheVoicesReady=()=>{if(S.view==='settings')render()};
+function say(text,force){if(!canSpeak||(!db.settings.voice&&!force)||!text)return;
+  const v=pickVoice();
+  if(NATIVE){try{NATIVE.speak(text,db.settings.rate||1,v?v.id:'')}catch(e){}return}
+  const u=new SpeechSynthesisUtterance(text);const wv=v&&speechSynthesis.getVoices().find(x=>x.voiceURI===v.id);if(wv){u.voice=wv;u.lang=wv.lang}else u.lang='en-GB';
+  u.rate=db.settings.rate||1;speechSynthesis.speak(u)}
+function hush(){if(NATIVE){try{NATIVE.stop()}catch(e){}return}if(WEBSPEECH)speechSynthesis.cancel()}
+function dartWords(th){if(!th.t)return'Out';if(th.t===25)return th.m===2?'Red bull':'Green bull';return['','','Double ','Treble '][th.m]+th.t}
+function announceDart(g,r0,r1,th,p){
+  let s=dartWords(th);
+  if(th.t&&r0.marks.every(mk=>mk[th.t]>=3))return s+', closed out, no score.';
+  if(th.t){
+    if(r0.marks[p][th.t]<3&&r1.marks[p][th.t]>=3)s+=', '+(th.t===25?'bull':th.t)+' closed';
+    if(g.mode==='standard'){const d=r1.pts[p]-r0.pts[p];if(d>0)s+=', '+d+' points'}
+    else if(g.mode==='cutthroat'){const d=r1.pts.reduce((a,v,i)=>a+(i===p?0:v-r0.pts[i]),0);if(d>0)s+=', '+d+' points to the others'}
+  }
+  return s+'.'}
+function turnWords(g,r1,p){const tm=r1.per[p].turns[r1.per[p].turns.length-1]||0;
+  const nx=P(g.players[gameStatus(g).p]).name;
+  const sum=g.players.length>1?(tm?`${P(g.players[p]).name}, ${tm} mark${tm===1?'':'s'}.`:`No marks for ${P(g.players[p]).name}.`):(tm?`${tm} mark${tm===1?'':'s'} that round.`:'No marks that round.');
+  return sum+(g.players.length>1?` Next to shoot, ${nx}.`:` Round ${gameStatus(g).round}.`)}
+
+/* ======================= navigation ======================= */
+function go(v,push=true){S.view=v;if(push&&v!=='home')history.pushState({v},'');render();window.scrollTo(0,0);keepAwake(v==='game')}
+window.addEventListener('popstate',()=>{if(modal.innerHTML){closeModal(false);history.pushState({v:S.view},'');return}S.view=S.view==='results'?'home':'home';render();keepAwake(false)});
+
+/* ======================= views ======================= */
+function render(){
+  const v=S.view;
+  if(v==='game'&&db.current)app.innerHTML=vGame();
+  else if(v==='results')app.innerHTML=vResults();
+  else if(v==='setup')app.innerHTML=vSetup();
+  else{if(v==='game')S.view='home';app.innerHTML=({home:vHome,stats:vStats,history:vHistory,settings:vSettings}[S.view]||vHome)()+tabs()}
+  pushTV();
+}
+function tabs(){const t=[['home','Play',I.play],['stats','Stats',I.stats],['history','History',I.hist],['settings','Settings',I.set]];
+  return`<nav class="tabs"><div class="in">${t.map(([k,l,ic])=>`<button class="${S.view===k?'on':''}" data-a="tab" data-v="${k}">${ic}${l}</button>`).join('')}</div></nav>`}
+function themeBtn(){return`<button class="icon-btn" data-a="flipTheme" aria-label="Toggle light/dark">${themeNow()==='dark'?I.sun:I.moon}</button>`}
+function castBtn(){return`<button class="icon-btn ${tvLive()?'on':''}" data-a="cast" aria-label="Cast to TV">${I.cast}</button>`}
+const activePlayers=()=>db.players.filter(p=>!p.archived);
+
+function vHome(){
+  const g=db.current;let h=`<div class="top"><div class="logo">${logoSVG(34)}<h1>Oche</h1></div>${castBtn()}${themeBtn()}</div><div class="page">`;
+  if(g){const st=gameStatus(g);h+=`<div class="card"><h2>Game in progress</h2><div class="row"><div class="grow"><b>${g.players.map(id=>esc(P(id).name)).join(' vs ')}</b><div class="muted">Round ${st.round} · ${esc(P(g.players[st.p]).name)} to throw</div></div><button class="btn primary" data-a="resume">Resume</button></div></div>`}
+  h+=`<div class="card hero"><div style="font-size:13px;font-weight:700;opacity:.85;letter-spacing:.06em;text-transform:uppercase">Cricket</div><div style="font-size:24px;font-weight:800;margin:4px 0 14px">Step up to the oche</div><button class="btn block big" data-a="newGame">${I.plus} New game</button></div>`;
+  const lb=leaderboard();
+  if(lb.length){h+=`<div class="sec">Leaderboard</div><div class="card">${lbTable(lb.slice(0,5))}<button class="btn block sm" style="margin-top:10px" data-a="tab" data-v="stats">All stats</button></div>`}
+  const recent=finishedGames().reverse().slice(0,3);
+  if(recent.length){h+=`<div class="sec">Recent games</div><div class="card">${recent.map(gameItem).join('')}</div>`}
+  if(!lb.length&&!recent.length)h+=`<div class="empty">Add your family as players when you start your first game.<br>Stats build up automatically after every game.</div>`;
+  return h+'</div>';
+}
+function leaderboard(){return activePlayers().map(p=>({p,s:statsFor(p.id,'all')})).filter(x=>x.s.games).sort((a,b)=>b.s.winPct-a.s.winPct||b.s.mpr-a.s.mpr)}
+function lbTable(lb){return`<table class="lb"><tr><th>Player</th><th>Games</th><th>Wins</th><th>Win%</th><th>MPR</th></tr>${lb.map(({p,s})=>`<tr data-a="openStats" data-id="${p.id}"><td><span class="row"><span class="dot" style="background:${p.color}"></span>${esc(p.name)}</span></td><td>${s.games}</td><td>${s.wins}</td><td>${s.multi?pct(s.winPct):'–'}</td><td>${f2(s.mpr)}</td></tr>`).join('')}</table>`}
+function gameItem(g){const r=replay(g);const w=g.winner;return`<div class="game-item" data-a="openGame" data-id="${g.id}"><div class="grow"><div style="font-weight:700">${g.players.map(id=>`<span style="color:${P(id).color}">${esc(P(id).name)}</span>`).join(' <span class="muted">vs</span> ')}</div><div class="muted" style="font-size:13px">${fmtDate(g.finished)} · ${MODES[g.mode].n} · ${Math.max(...r.per.map(x=>x.rounds))} rounds</div></div>${g.players.length>1?`<span class="pill win">🏆 ${esc(P(w).name)}</span>`:'<span class="pill">Practice</span>'}</div>`}
+
+function vSetup(){
+  const s=S.setup;const ps=activePlayers();
+  let h=`<div class="top"><button class="icon-btn" data-a="home">${I.back}</button><h1>New game</h1></div><div class="page" style="padding-bottom:24px">`;
+  h+=`<div class="card"><h2>Who's playing? <span style="text-transform:none;letter-spacing:0;font-weight:600">· tap in throwing order</span></h2>`;
+  h+=ps.length?`<div class="chips">${ps.map(p=>{const i=s.sel.indexOf(p.id);return`<button class="chip ${i>=0?'sel':''}" data-a="pick" data-id="${p.id}"><span class="dot" style="background:${p.color}"></span>${esc(p.name)}${i>=0?`<span class="ord">${i+1}</span>`:''}</button>`}).join('')}</div>`:'<div class="muted" style="margin-bottom:4px">No players yet — add the family below.</div>';
+  h+=`<div class="field" style="margin-top:14px"><input id="newName" placeholder="Add a player" maxlength="20" autocomplete="off"><button class="btn" data-a="addPlayer">Add</button></div></div>`;
+  h+=`<div class="card"><h2>Mode</h2><div class="seg">${Object.entries(MODES).map(([k,m])=>`<button class="${s.mode===k?'on':''}" data-a="mode" data-m="${k}">${m.n}</button>`).join('')}</div><p class="muted" style="margin:10px 2px 0;font-size:14px;line-height:1.4">${MODES[s.mode].d}</p>
+  <div class="switch" style="margin-top:6px"><span>Random throwing order</span><button class="tog ${s.random?'on':''}" data-a="toggleRandom"></button></div></div>`;
+  h+=`<button class="btn primary block big" data-a="start" ${s.sel.length?'':'disabled'}>${s.sel.length===1?'Start practice':'Start game'}</button>`;
+  if(s.sel.length>8)h+='<p class="muted">Up to 8 players.</p>';
+  return h+'</div>';
+}
+
+function gameStatus(g){const n=g.players.length,len=g.throws.length;return{p:Math.floor(len/3)%n,dart:len%3,round:Math.floor(len/(3*n))+1}}
+function vGame(){
+  const g=db.current,r=replay(g),st=gameStatus(g),n=g.players.length;
+  let h=`<div class="game" style="--n:${n}"><div class="gbar"><button class="icon-btn" data-a="home">${I.back}</button><div class="ttl">Round ${st.round}<small>${MODES[g.mode].n} Cricket</small></div>${canSpeak?`<button class="icon-btn" data-a="toggleVoice" aria-label="Announcer on/off">${db.settings.voice?I.spk:I.mute}</button>`:''}${castBtn()}<button class="icon-btn" data-a="gameMenu">${I.more}</button></div><div class="board">`;
+  h+=`<div class="brow head">${g.players.map((id,i)=>{const p=P(id);return`<div class="ph ${i===st.p?'cur':''}" style="--pc:${p.color}"><div class="nm">${esc(p.name)}</div><div class="pt">${g.mode==='noscore'?TARGETS.filter(t=>r.marks[i][t]>=3).length+'<span style="font-size:12px">/7</span>':r.pts[i]}</div><div class="mp">Accuracy ${r.per[i].darts?pct(r.per[i].hitPct):'–'}</div></div>`}).join('')}<div style="grid-column:span 2"></div></div>`;
+  /* Each player's box shows the number and is the single button (counts for whoever is throwing).
+     It fills a third per mark in the player's colour; full = closed for them and scoring.
+     When every player has closed a number the row turns grey & hatched but stays tappable (no score). */
+  TARGETS.forEach(t=>{
+    const dead=g.players.every((_,i)=>r.marks[i][t]>=3),isB=t===25;
+    h+=`<div class="brow ${dead?'dead':''} ${isB?'bull':''}">${g.players.map((id,i)=>{const f=Math.min(r.marks[i][t],3),cls=`cell f${f} ${i===st.p?'cur':''}`,sty=`style="--pc:${P(id).color}"`;
+      /* bull box is split: Green Bull (1 mark = 1/3) | Red Bull (2 marks = 2/3) */
+      return isB?`<div class="${cls} split" ${sty}><div class="bw"><button class="bh g" data-a="hit" data-t="25" data-m="1" aria-label="Green Bull"><span class="lb">GREEN <br>BULL</span></button><button class="bh r" data-a="hit" data-t="25" data-m="2" aria-label="Red Bull"><span class="lb">RED <br>BULL</span></button></div></div>`
+        :`<button class="${cls}" ${sty} data-a="hit" data-t="${t}" data-m="1" aria-label="${t}, ${P(id).name} ${f} of 3"><span class="lb">${t}</span></button>`}).join('')}${isB
+      ?`<div style="grid-column:span 2"></div>`
+      :`<button class="hb d" data-a="hit" data-t="${t}" data-m="2">D</button><button class="hb t" data-a="hit" data-t="${t}" data-m="3">T</button>`}</div>`});
+  h+='</div>';
+  const cur=P(g.players[st.p]),turnDarts=g.throws.slice(g.throws.length-st.dart);
+  let sub='';
+  if(st.dart===0&&g.throws.length){const pi=(st.p-1+n)%n,prev=g.throws.slice(-3);sub=`Last: ${esc(P(g.players[pi]).name)} · ${prev.map(dartLabel).join(' ')}`}
+  else if(st.dart){const tm=r.per[st.p].turns[r.per[st.p].turns.length-1]||0;sub=`${tm} mark${tm===1?'':'s'} this turn`}
+  else sub='Dart 1 of 3';
+  h+=`<div class="turn"><span class="dot" style="background:${cur.color};width:14px;height:14px"></span><div class="who">${esc(cur.name)}<small>${sub}</small></div>${[0,1,2].map(k=>{const d=turnDarts[k];return d?`<div class="slot f ${d.t?'':'miss'} ${d.t===25?(d.m===2?'rb':'gb'):''}">${dartLabel(d)}</div>`:`<div class="slot ${k===st.dart?'next':''}"></div>`}).join('')}</div>`;
+  h+=`<div class="gacts"><button class="btn" data-a="undo" ${g.throws.length?'':'disabled'}>${I.undo}Undo</button><button class="btn out" data-a="miss">OUT<small>missed / no score</small></button><button class="btn" data-a="endTurn">${I.next}${st.dart?'End turn':'Skip'}</button></div></div>`;
+  return h;
+}
+
+function vResults(){
+  const g=db.games.find(x=>x.id===S.lastId);if(!g){S.view='home';return vHome()+tabs()}
+  const r=replay(g),w=P(g.winner),solo=g.players.length<2;
+  let h=`<div class="top"><button class="icon-btn" data-a="home">${I.back}</button><h1>Game over</h1>${castBtn()}</div><div class="page" style="padding-bottom:24px">`;
+  h+=`<div class="trophy"><div class="big">${solo?'🎯':'🏆'}</div><h2 style="color:${w.color}">${esc(w.name)} ${solo?'finished!':'wins!'}</h2><div class="muted">${MODES[g.mode].n} · ${Math.max(...r.per.map(x=>x.rounds))} rounds</div></div>`;
+  const order=g.players.map((id,i)=>i).sort((a,b)=>(g.players[a]===g.winner?-1:g.players[b]===g.winner?1:0));
+  order.forEach(i=>{const id=g.players[i],p=P(id),X=r.per[i];
+    const prev=statsFor(id,'all');// includes this game
+    const others=prev.darts-X.darts,prevMpr=others>0?(prev.eff-X.eff)/others*3:null;
+    const diff=prevMpr==null?'':`<span class="${X.mpr>=prevMpr?'up':'down'}" style="font-size:13px;font-weight:700">${X.mpr>=prevMpr?'▲':'▼'} ${Math.abs(X.mpr-prevMpr).toFixed(2)} vs avg</span>`;
+    h+=`<div class="card"><div class="row" style="margin-bottom:10px"><span class="dot" style="background:${p.color}"></span><b class="grow">${esc(p.name)}</b>${id===g.winner&&!solo?'<span class="pill win">Winner</span>':''}</div>
+    <div class="tiles"><div class="tile hl"><b>${f2(X.mpr)}</b><span>MPR ${diff}</span></div><div class="tile"><b>${pct(X.hitPct)}</b><span>Hit rate</span></div><div class="tile"><b>${g.mode==='noscore'?X.eff:r.pts[i]}</b><span>${g.mode==='noscore'?'Marks':'Points'}</span></div>
+    <div class="tile"><b>${X.t}</b><span>Trebles</span></div><div class="tile"><b>${X.d}</b><span>Doubles</span></div><div class="tile"><b>${X.miss}</b><span>Outs</span></div></div></div>`});
+  h+=`<button class="btn primary block big" data-a="rematch">Rematch</button><div class="row" style="margin-top:10px"><button class="btn grow" data-a="undoFinish">${I.undo} Undo last dart</button><button class="btn grow" data-a="home">Done</button></div>`;
+  return h+'</div>';
+}
+
+function vStats(){
+  const ps=activePlayers().filter(p=>statsFor(p.id,'all').games);
+  let h=`<div class="top"><h1>Stats</h1>${themeBtn()}</div><div class="page">`;
+  if(!ps.length)return h+'<div class="empty">Finish a game and stats will appear here.</div></div>';
+  if(!S.statsPid||!ps.find(p=>p.id===S.statsPid))S.statsPid=ps[0].id;
+  h+=`<div class="card">${lbTable(leaderboard())}</div>`;
+  h+=`<div class="chips" style="margin:16px 0 10px">${ps.map(p=>`<button class="chip ${p.id===S.statsPid?'sel':''}" data-a="statsPick" data-id="${p.id}"><span class="dot" style="background:${p.color}"></span>${esc(p.name)}</button>`).join('')}</div>`;
+  h+=`<div class="seg" style="margin-bottom:12px">${[['all','All time'],['10','Last 10'],['30','30 days']].map(([k,l])=>`<button class="${S.range===k?'on':''}" data-a="range" data-r="${k}">${l}</button>`).join('')}</div>`;
+  const p=P(S.statsPid),A=statsFor(p.id,S.range);
+  if(!A.games)return h+'<div class="empty">No games in this period.</div></div>';
+  h+=`<div class="card"><div class="tiles">
+  <div class="tile hl"><b>${f2(A.mpr)}</b><span>Marks / round</span></div><div class="tile"><b>${A.multi?pct(A.winPct):'–'}</b><span>Win rate</span></div><div class="tile"><b>${A.wins}<span class="muted" style="font-size:14px">/${A.multi}</span></b><span>Wins</span></div>
+  <div class="tile"><b>${pct(A.hitPct)}</b><span>Hit rate</span></div><div class="tile"><b>${pct(A.missPct)}</b><span>Out rate</span></div><div class="tile"><b>${A.darts}</b><span>Darts</span></div>
+  <div class="tile"><b>${A.t}</b><span>Trebles</span></div><div class="tile"><b>${A.d}</b><span>Doubles</span></div><div class="tile"><b>${A.bulls}</b><span>Bull hits</span></div>
+  <div class="tile"><b>${f2(A.bestMpr)}</b><span>Best game MPR</span></div><div class="tile"><b>${A.best}</b><span>Best round</span></div><div class="tile"><b>${A.five}</b><span>5+ mark rounds</span></div>
+  </div>${A.streak>1?`<p style="margin:10px 2px 0;font-weight:700">🔥 ${A.streak} wins in a row</p>`:''}</div>`;
+  if(A.trend.length>1){h+=`<div class="sec">MPR by game</div><div class="card trend">${trendSVG(A.trend.slice(-25),p.color)}</div>`}
+  const maxT=Math.max(1,...TARGETS.map(t=>A.byT[t]));const tot=TARGETS.reduce((s,t)=>s+A.byT[t],0)||1;
+  h+=`<div class="sec">Where the marks land</div><div class="card bars">${TARGETS.map(t=>`<div class="b"><span>${tl(t)}</span><div class="track"><div class="fill" style="width:${A.byT[t]/maxT*100}%;background:${p.color}"></div></div><span class="v">${Math.round(A.byT[t]/tot*100)}%</span></div>`).join('')}</div>`;
+  const h2=Object.entries(A.h2h);
+  if(h2.length){h+=`<div class="sec">Head to head</div><div class="card"><table class="lb"><tr><th>Opponent</th><th>Played</th><th>Won</th><th>Lost</th></tr>${h2.map(([o,x])=>`<tr><td><span class="row"><span class="dot" style="background:${P(o).color}"></span>${esc(P(o).name)}</span></td><td>${x.n}</td><td>${x.w}</td><td>${x.l}</td></tr>`).join('')}</table></div>`}
+  return h+'</div>';
+}
+function trendSVG(arr,color){const W=300,H=100,pad=8,max=Math.max(3,...arr)*1.1,avg=arr.reduce((a,b)=>a+b,0)/arr.length;
+  const x=i=>pad+i*(W-2*pad)/(arr.length-1),y=v=>H-pad-v/max*(H-2*pad);
+  const pts=arr.map((v,i)=>`${x(i).toFixed(1)},${y(v).toFixed(1)}`).join(' ');
+  return`<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none"><line x1="${pad}" x2="${W-pad}" y1="${y(avg)}" y2="${y(avg)}" stroke="var(--muted)" stroke-dasharray="4 4" stroke-width="1"/><polyline points="${pts}" fill="none" stroke="${color}" stroke-width="2.5" stroke-linejoin="round" vector-effect="non-scaling-stroke"/>${arr.map((v,i)=>`<circle cx="${x(i)}" cy="${y(v)}" r="3" fill="${color}"/>`).join('')}</svg><div class="muted" style="font-size:12px;display:flex;justify-content:space-between"><span>Older</span><span>Dashed line = average ${f2(avg)}</span><span>Latest</span></div>`}
+
+function vHistory(){
+  const gs=finishedGames().reverse();
+  let h=`<div class="top"><h1>History</h1>${themeBtn()}</div><div class="page">`;
+  if(!gs.length)return h+'<div class="empty">No finished games yet.</div></div>';
+  h+='<div class="card">';
+  gs.forEach(g=>{h+=gameItem(g);if(S.open===g.id){const r=replay(g);
+    h+=`<div style="padding:0 0 12px"><table class="lb"><tr><th>Player</th><th>MPR</th><th>Hit%</th><th>T</th><th>D</th><th>${g.mode==='noscore'?'Marks':'Pts'}</th></tr>${g.players.map((id,i)=>{const X=r.per[i];return`<tr><td><span class="row"><span class="dot" style="background:${P(id).color}"></span>${esc(P(id).name)}</span></td><td>${f2(X.mpr)}</td><td>${pct(X.hitPct)}</td><td>${X.t}</td><td>${X.d}</td><td>${g.mode==='noscore'?X.eff:r.pts[i]}</td></tr>`}).join('')}</table>
+    <button class="btn sm danger" style="margin-top:10px" data-a="delGame" data-id="${g.id}">Delete game</button></div>`}});
+  return h+'</div></div>';
+}
+
+function vSettings(){
+  const s=db.settings;
+  let h=`<div class="top"><h1>Settings</h1></div><div class="page">`;
+  h+=`<div class="card"><h2>Appearance</h2><div class="seg">${[['system','Auto'],['light','Light'],['dark','Dark']].map(([k,l])=>`<button class="${s.theme===k?'on':''}" data-a="theme" data-t="${k}">${l}</button>`).join('')}</div>
+  <div class="switch" style="margin-top:8px"><span>Vibrate on tap</span><button class="tog ${s.haptics?'on':''}" data-a="setTog" data-k="haptics"></button></div>
+  <div class="switch"><span>Keep screen on during games</span><button class="tog ${s.awake?'on':''}" data-a="setTog" data-k="awake"></button></div></div>`;
+  if(canSpeak){const vs=voices(),cur=pickVoice();
+  h+=`<div class="card"><h2>Announcer</h2><div class="switch"><span>Call out every dart and who's next</span><button class="tog ${s.voice?'on':''}" data-a="toggleVoice"></button></div>
+  ${vs.length?`<div style="margin:6px 0 10px"><div class="muted" style="font-size:13px;margin:0 2px 6px">Voice / accent</div><select onchange="A.voicePick(this)" style="width:100%;height:46px;border-radius:12px;border:1px solid var(--line);background:var(--surface2);color:var(--text);padding:0 10px;font:inherit">${vs.map(v=>`<option value="${esc(v.id)}" ${cur&&cur.id===v.id?'selected':''}>${esc(v.label)}</option>`).join('')}</select></div>`:`<p class="muted" style="font-size:13px;margin:6px 2px 10px">Loading voices…</p>`}
+  <div class="seg">${[[0.85,'Slow'],[1,'Normal'],[1.2,'Fast']].map(([r,l])=>`<button class="${(s.rate||1)===r?'on':''}" data-a="rate" data-r="${r}">${l}</button>`).join('')}</div>
+  <button class="btn block sm" style="margin-top:10px" data-a="testVoice">${I.spk} Test announcer</button></div>`}
+  h+=`<div class="card"><h2>TV</h2><p class="muted" style="margin:0 0 10px;line-height:1.4">Show a big scoreboard on a Chromecast or smart TV while you keep scoring on the phone.</p><button class="btn block" data-a="cast">${I.cast} ${tvLive()?'Connected — stop casting':'Cast scoreboard to TV'}</button></div>`;
+  h+=`<div class="card"><h2>Players</h2>${activePlayers().length?activePlayers().map(p=>`<div class="row" style="padding:8px 0"><button class="dot" style="background:${p.color};width:22px;height:22px" data-a="recolor" data-id="${p.id}" aria-label="Change colour"></button><b class="grow">${esc(p.name)}</b><button class="btn sm" data-a="rename" data-id="${p.id}">Rename</button><button class="btn sm" data-a="delPlayer" data-id="${p.id}">Remove</button></div>`).join(''):'<div class="muted">No players yet.</div>'}
+  <div class="field" style="margin-top:10px"><input id="newName" placeholder="Add a player" maxlength="20" autocomplete="off"><button class="btn" data-a="addPlayer">Add</button></div></div>`;
+  h+=`<div class="card"><h2>Backup & sharing</h2><p class="muted" style="margin:0 0 10px;line-height:1.4">Everything is stored on this phone. Export a backup to keep it safe, or import another family member's file to combine everyone's games and stats.</p>
+  <div class="row"><button class="btn grow" data-a="export">Export</button><button class="btn grow" data-a="import">Import</button></div>
+  <button class="btn block sm" style="margin-top:10px;color:var(--red)" data-a="reset">Erase all data</button><input type="file" id="fileIn" accept=".json,application/json" hidden></div>`;
+  h+=`<div class="card"><h2>App</h2><div class="row"><div class="grow"><b>Version ${esc(APP.version||'–')}</b><div class="muted" style="font-size:13px">${esc(APP.notes||'Updates arrive automatically when you’re online.')}</div></div><button class="btn sm" data-a="checkUpdate">Check for updates</button></div>${NATIVE?`<div class="row" style="margin-top:10px"><div class="grow muted" style="font-size:13px;overflow-wrap:anywhere">Updates from: ${esc(NATIVE.getUpdateUrl()||'not set up yet')}</div><button class="btn sm" data-a="setUpdUrl">Change</button></div>`:''}</div>`;
+  h+=`<p class="muted" style="text-align:center;font-size:12px">Oche · ${db.games.length} games recorded · your data stays on this phone through updates</p>`;
+  return h+'</div>';
+}
+function logoSVG(s){return`<svg width="${s}" height="${s}" viewBox="0 0 40 40"><circle cx="20" cy="20" r="19" fill="#1b1f27"/><circle cx="20" cy="20" r="15" fill="#e53935"/><circle cx="20" cy="20" r="11" fill="#f4ecd8"/><circle cx="20" cy="20" r="7" fill="#2fbf71"/><circle cx="20" cy="20" r="3" fill="#e53935"/></svg>`}
+
+/* ======================= actions ======================= */
+function addPlayer(name){name=(name||'').trim();if(!name)return null;
+  const ex=db.players.find(p=>p.name.toLowerCase()===name.toLowerCase());
+  if(ex){if(ex.archived){ex.archived=false;save();return ex}toast(name+' already exists');return null}
+  const used=activePlayers().map(p=>p.color);const p={id:uid(),name,color:COLORS.find(c=>!used.includes(c))||COLORS[db.players.length%COLORS.length],created:Date.now()};
+  db.players.push(p);save();return p}
+function startGame(ids,mode){db.current={id:uid(),started:Date.now(),players:ids,mode,throws:[]};save();go('game')}
+function throwDart(t,m,auto){const g=db.current;if(!g)return;g.throws.push(auto?{t:0,m:0,a:1}:{t,m});}
+/* one or more darts thrown for the current player; announce them, the turn total and who's next */
+function play(darts,endWords){const g=db.current;if(!g)return;const p=gameStatus(g).p;let r0=replay(g),parts=[];
+  for(const d of darts){throwDart(d.t,d.m,d.a);const r1=replay(g);if(!d.a)parts.push(announceDart(g,r0,r1,g.throws[g.throws.length-1],p));r0=r1;if(r1.winner!==null)break}
+  if(endWords)parts.push(endWords);
+  afterThrow(parts,p)}
+function afterThrow(parts,p){const g=db.current,r=replay(g);parts=parts||[];
+  if(r.winner!==null){const w=P(g.players[r.winner]).name;parts.push(g.players.length>1?`Game shot! ${w} wins.`:`All closed. Well thrown, ${w}.`);say(parts.join(' '));
+    g.finished=Date.now();g.winner=g.players[r.winner];db.games.push(g);db.current=null;save();S.lastId=g.id;buzz([30,60,30,60,80]);S.view='results';history.replaceState({v:'results'},'');render();keepAwake(false);return}
+  const st=gameStatus(g);if(st.dart===0)parts.push(turnWords(g,r,p));say(parts.join(' '));
+  save();render();if(st.dart===0&&g.players.length>1)toast(P(g.players[st.p]).name+'’s turn')}
+/* Take a player out mid-game. Throws are stored as a flat list where turn j belongs to player j%n,
+   so we split into 3-dart turns, drop the leaver's turns (including a half-finished one) and rejoin.
+   Every full round loses exactly one turn and the unfinished round keeps a prefix of the new order,
+   so the rest of the throws line up with the right players and the next thrower stays the same. */
+function removeFromGame(id){const g=db.current;if(!g)return;const idx=g.players.indexOf(id);if(idx<0||g.players.length<2)return;
+  const n=g.players.length,turns=[];for(let i=0;i<g.throws.length;i+=3)turns.push(g.throws.slice(i,i+3));
+  g.throws=turns.filter((_,j)=>j%n!==idx).flat();g.players.splice(idx,1);
+  const nm=P(id).name,r=replay(g);hush();buzz(20);
+  if(r.winner!==null){afterThrow([`${nm} has left the game.`]);return}
+  const st=gameStatus(g),nx=P(g.players[st.p]).name;
+  say(`${nm} has left the game. ${g.players.length>1?(st.dart?`${nx}, dart ${st.dart+1}.`:`Next to shoot, ${nx}.`):`Practice on, ${nx}.`}`);
+  save();render();toast(nm+' removed')}
+function undo(g){if(!g.throws.length)return;const idx=g.throws.length-1,turn=Math.floor(idx/3),last=g.throws.pop();
+  if(last.a)while(g.throws.length&&g.throws[g.throws.length-1].a&&Math.floor((g.throws.length-1)/3)===turn)g.throws.pop()}
+
+const A={
+  mCancel:()=>closeModal(false),mOk:()=>closeModal(true),
+  tab:el=>go(el.dataset.v),home:()=>go('home'),
+  flipTheme:()=>{db.settings.theme=themeNow()==='dark'?'light':'dark';save();applyTheme();render()},
+  theme:el=>{db.settings.theme=el.dataset.t;save();applyTheme();render()},
+  setTog:el=>{const k=el.dataset.k;db.settings[k]=!db.settings[k];save();render()},
+  newGame:async()=>{if(db.current&&!(await ask({title:'Abandon current game?',body:'The game in progress hasn’t finished and won’t count towards stats.',ok:'Abandon',danger:true})))return;
+    if(db.current){db.current=null;save()}S.setup.sel=S.setup.sel.filter(id=>activePlayers().some(p=>p.id===id));go('setup')},
+  resume:()=>go('game'),
+  pick:el=>{const s=S.setup.sel,id=el.dataset.id,i=s.indexOf(id);if(i>=0)s.splice(i,1);else if(s.length<8)s.push(id);render()},
+  addPlayer:()=>{const inp=document.getElementById('newName');const p=addPlayer(inp&&inp.value);if(p){if(S.view==='setup'&&!S.setup.sel.includes(p.id)&&S.setup.sel.length<8)S.setup.sel.push(p.id);render();const n=document.getElementById('newName');n&&n.focus()}},
+  mode:el=>{S.setup.mode=el.dataset.m;render()},
+  toggleRandom:()=>{S.setup.random=!S.setup.random;render()},
+  start:()=>{let ids=S.setup.sel.slice();if(!ids.length)return;if(S.setup.random)for(let i=ids.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[ids[i],ids[j]]=[ids[j],ids[i]]}history.replaceState({v:'home'},'');startGame(ids,S.setup.mode);say(ids.length>1?`Game on. ${P(ids[0]).name} to shoot first.`:`Practice. Good luck, ${P(ids[0]).name}.`)},
+  hit:el=>{buzz();play([{t:+el.dataset.t,m:+el.dataset.m}])},
+  miss:()=>{buzz(25);play([{t:0,m:0}])},
+  endTurn:()=>{const g=db.current,k=3-g.throws.length%3;buzz(20);play(Array.from({length:k},()=>({t:0,m:0,a:1})),'End of turn.')},
+  undo:()=>{undo(db.current);buzz(8);hush();const g=db.current,st=gameStatus(g);say(`Undone. ${P(g.players[st.p]).name}, dart ${st.dart+1}.`);save();render()},
+  toggleVoice:()=>{db.settings.voice=!db.settings.voice;save();if(!db.settings.voice)hush();else say('Announcer on.');render()},
+  voicePick:el=>{db.settings.voiceURI=el.value;save();say('Treble 20. Next to shoot, Dad.',true)},
+  rate:el=>{db.settings.rate=+el.dataset.r;save();render();say('Treble 20. Next to shoot, Dad.',true)},
+  testVoice:()=>say('Treble 20, 20 closed. 19. Green bull. Dad, 5 marks. Next to shoot, Mum.',true),
+  mPick:el=>{modal.innerHTML='';const r=modalRes;modalRes=null;r&&r(el.dataset.v)},
+  gameMenu:async()=>{const g=db.current;if(!g)return;
+    const c=await choose('Game options',[...(g.players.length>1?[['remove','Remove a player']]:[]),['abandon','Abandon game','danger']]);
+    if(c==='abandon'){if(await ask({title:'Abandon this game?',body:'It won’t be saved or count towards anyone’s stats.',ok:'Abandon game',danger:true})){db.current=null;save();go('home')}}
+    else if(c==='remove'){const id=await choose('Who’s leaving?',g.players.map(id=>[id,P(id).name,'',P(id).color]));if(!id||!db.current)return;
+      const nm=P(id).name,left=g.players.length-1;
+      if(await ask({title:`Remove ${nm} from this game?`,body:`Their darts in this game are wiped and the game carries on without them${left===1?' as practice for '+P(g.players.find(x=>x!==id)).name:''}. This can’t be undone.`,ok:'Remove',danger:true}))removeFromGame(id)}},
+  undoFinish:()=>{const i=db.games.findIndex(x=>x.id===S.lastId);if(i<0)return;const g=db.games.splice(i,1)[0];delete g.finished;delete g.winner;rcache.delete(g.id);undo(g);db.current=g;save();hush();say('Undone. Game back on.');go('game',false)},
+  rematch:()=>{const g=db.games.find(x=>x.id===S.lastId);if(!g)return;const ids=g.players.slice(1).concat(g.players[0]);startGame(ids,g.mode);say(`Rematch. ${P(ids[0]).name} to shoot first.`)},
+  openStats:el=>{S.statsPid=el.dataset.id;go('stats')},
+  statsPick:el=>{S.statsPid=el.dataset.id;render()},
+  range:el=>{S.range=el.dataset.r;render()},
+  openGame:el=>{if(S.view!=='history'){S.open=el.dataset.id;go('history');return}S.open=S.open===el.dataset.id?null:el.dataset.id;render()},
+  delGame:async el=>{if(await ask({title:'Delete this game?',body:'It will be removed from history and everyone’s stats. This can’t be undone.',ok:'Delete',danger:true})){db.games=db.games.filter(g=>g.id!==el.dataset.id);save();render()}},
+  rename:async el=>{const p=P(el.dataset.id);const v=await ask({title:'Rename player',input:p.name,ok:'Save'});if(v){p.name=v;save();render()}},
+  recolor:el=>{const p=P(el.dataset.id);p.color=COLORS[(COLORS.indexOf(p.color)+1)%COLORS.length];save();render()},
+  delPlayer:async el=>{const p=P(el.dataset.id),has=db.games.some(g=>g.players.includes(p.id));
+    if(await ask({title:`Remove ${p.name}?`,body:has?'Their past games stay in history, but they’ll be hidden from player lists and the leaderboard. Adding the same name again brings them back.':'They have no games yet.',ok:'Remove',danger:true})){if(has)p.archived=true;else db.players=db.players.filter(x=>x.id!==p.id);S.setup.sel=S.setup.sel.filter(i=>i!==p.id);save();render()}},
+  export:()=>{const data=JSON.stringify({app:'oche',v:1,exported:Date.now(),players:db.players,games:db.games},null,1);
+    const fname='oche-backup-'+new Date().toISOString().slice(0,10)+'.json';
+    if(NATIVE){let ok=false;try{ok=NATIVE.saveBackup(fname,data)}catch(e){}toast(ok?'Saved to Downloads':'Couldn’t save the backup');return}
+    const b=new Blob([data],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='oche-backup-'+new Date().toISOString().slice(0,10)+'.json';document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1000);toast('Backup saved')},
+  import:()=>{const f=document.getElementById('fileIn');f.onchange=()=>{const file=f.files[0];if(!file)return;file.text().then(txt=>{try{const n=importData(JSON.parse(txt));toast(`Added ${n.g} game${n.g===1?'':'s'}, ${n.p} player${n.p===1?'':'s'}`);render()}catch(e){ask({title:'Couldn’t import',body:'That file isn’t an Oche backup.',noCancel:true})}})};f.click()},
+  reset:async()=>{if(await ask({title:'Erase everything?',body:'All players, games and stats on this phone will be permanently deleted. Export a backup first if you might want them.',ok:'Erase all',danger:true})){db={players:[],games:[],current:null,settings:db.settings};rcache.clear();save();render()}},
+  cast:()=>castToggle()
+};
+function importData(d){if(!d||!Array.isArray(d.players)||!Array.isArray(d.games))throw 0;
+  const map={};let np=0,ng=0;
+  d.players.forEach(p=>{let ex=db.players.find(x=>x.id===p.id)||db.players.find(x=>x.name.toLowerCase()===String(p.name).toLowerCase());
+    if(ex)map[p.id]=ex.id;else{db.players.push({id:p.id,name:String(p.name).slice(0,20),color:p.color||COLORS[0],created:p.created||Date.now(),archived:!!p.archived});map[p.id]=p.id;np++}});
+  d.games.forEach(g=>{if(!g.finished||db.games.some(x=>x.id===g.id))return;const c=Object.assign({},g,{players:g.players.map(id=>map[id]||id),winner:map[g.winner]||g.winner});db.games.push(c);ng++});
+  save();return{p:np,g:ng}}
+
+document.addEventListener('click',e=>{const el=e.target.closest('[data-a]');if(!el||el.disabled)return;const f=A[el.dataset.a];if(f){e.preventDefault();f(el)}});
+document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='newName')A.addPlayer()});
+
+/* ======================= TV / Cast ======================= */
+/* The phone stays the controller. The TV page (tv.html) is a separate big-screen scoreboard.
+   1) Chrome's Presentation API sends tv.html to a Chromecast / Cast-enabled TV and we push state to it.
+   2) The same state is also written to localStorage so tv.html opened on a 2nd screen of this device stays in sync.
+   3) Where neither works, we explain Android screen casting. */
+let castReq=null,castConn=null,castAvail=null;
+function tvLive(){return !!(castConn&&castConn.state==='connected')}
+function initCast(){
+  if(!('PresentationRequest' in window)||location.protocol==='file:')return;
+  try{castReq=new PresentationRequest([new URL('tv.html',location.href).href]);navigator.presentation.defaultRequest=castReq;
+    castReq.getAvailability().then(a=>{castAvail=a.value;a.onchange=()=>{castAvail=a.value}}).catch(()=>{castAvail=null});
+    const id=localStorage.getItem('oche.castId');if(id)castReq.reconnect(id).then(setConn).catch(()=>{});
+    castReq.onconnectionavailable=e=>setConn(e.connection);
+  }catch(e){castReq=null}
+}
+function setConn(c){castConn=c;localStorage.setItem('oche.castId',c.id);
+  c.onconnect=()=>{pushTV();render();toast('Casting to TV')};
+  c.onclose=()=>{castConn=null;render()};
+  c.onterminate=()=>{castConn=null;localStorage.removeItem('oche.castId');render()};
+  c.onmessage=e=>{if(e.data==='hello')pushTV()};
+  if(c.state==='connected'){pushTV();render()}}
+async function castToggle(){
+  if(tvLive()){if(await ask({title:'Stop casting?',body:'The TV scoreboard will close.',ok:'Stop casting'})){try{castConn.terminate()}catch(e){}castConn=null;localStorage.removeItem('oche.castId');render()}return}
+  if(castReq){try{const c=await castReq.start();setConn(c);return}catch(e){if(e&&e.name==='AbortError')return}}
+  castHelp()}
+function castHelp(){ask({title:'Show the scoreboard on your TV',html:`<p>Use your device’s screen cast — it works with Chromecast, Samsung TVs and most smart TVs:</p>
+<ol><li>Make sure the phone and TV are on the <b>same Wi-Fi</b>.</li><li>Swipe down twice from the top of the screen to open <b>Quick Settings</b>.</li><li>Tap <b>Cast</b>, <b>Screen cast</b> or <b>Smart View</b> (Samsung) and pick your TV.</li><li>Come back to Oche — the TV mirrors your phone. Tip: turn on auto-rotate and turn the phone sideways for a wider view.</li></ol>
+<p>No Cast tile? Open the <b>Google Home</b> app, tap your TV, then <b>Cast my screen</b>.</p>`,ok:NATIVE?'Open screen cast':'Got it',noCancel:!NATIVE}).then(r=>{if(r&&NATIVE){let ok=false;try{ok=NATIVE.openCast()}catch(e){}if(!ok)toast('Open Quick Settings and tap Smart View')}})}
+function tvPayload(){
+  const base={theme:themeNow(),ts:Date.now()};
+  if(S.view==='game'&&db.current){const g=db.current,r=replay(g),st=gameStatus(g);
+    return Object.assign(base,{view:'game',mode:MODES[g.mode].n,noscore:g.mode==='noscore',round:st.round,cur:st.p,dart:st.dart,
+      players:g.players.map((id,i)=>({name:P(id).name,color:P(id).color,pts:r.pts[i],mpr:r.per[i].mpr,hit:r.per[i].darts?r.per[i].hitPct:null,marks:r.marks[i],closed:TARGETS.filter(t=>r.marks[i][t]>=3).length})),
+      turn:g.throws.slice(g.throws.length-st.dart).map(dartLabel),
+      last:st.dart===0&&g.throws.length?{name:P(g.players[(st.p-1+g.players.length)%g.players.length]).name,darts:g.throws.slice(-3).map(dartLabel)}:null})}
+  if(S.view==='results'){const g=db.games.find(x=>x.id===S.lastId);if(g){const r=replay(g);
+    return Object.assign(base,{view:'results',winner:P(g.winner).name,color:P(g.winner).color,solo:g.players.length<2,
+      players:g.players.map((id,i)=>({name:P(id).name,color:P(id).color,mpr:r.per[i].mpr,hit:r.per[i].darts?r.per[i].hitPct:null,hit:r.per[i].hitPct,t:r.per[i].t,pts:g.mode==='noscore'?r.per[i].eff:r.pts[i],win:id===g.winner}))})}}
+  return Object.assign(base,{view:'idle',board:leaderboard().slice(0,6).map(({p,s})=>({name:p.name,color:p.color,games:s.games,wins:s.wins,win:s.winPct,multi:s.multi,mpr:s.mpr}))});
+}
+let lastTV='';
+function pushTV(){let s;try{s=JSON.stringify(tvPayload())}catch(e){return}
+  const cmp=s.replace(/"ts":\d+,?/,'');if(cmp===lastTV&&!tvLive())return;lastTV=cmp;
+  try{localStorage.setItem('oche.tv',s)}catch(e){}
+  if(tvLive())try{castConn.send(s)}catch(e){}}
+
+/* ======================= updates ======================= */
+/* version.json on the website is the single source of truth. Publishing a new version there makes
+   every installed copy show an "Update" banner; tapping it reloads into the new version.
+   Data (players, games, the game in progress) lives in this phone's storage and is kept. */
+let APP={version:null,notes:''},updateReady=null,updDismissed=false;
+async function fetchVersion(){if(!location.protocol.startsWith('http'))return null;try{const r=await fetch('version.json',{cache:'no-store'});return r.ok?await r.json():null}catch(e){return null}}
+async function initVersion(){const v=await fetchVersion();if(!v)return;APP=v;const seen=localStorage.getItem('oche.ver');localStorage.setItem('oche.ver',v.version);
+  if(seen&&seen!==v.version)ask({title:`Updated to version ${v.version}`,body:v.notes||'The app has been updated.',ok:'Nice',noCancel:true});
+  if(S.view==='settings')render()}
+async function checkUpdate(manual){if(NATIVE){try{NATIVE.checkUpdate(!!manual)}catch(e){}return}const v=await fetchVersion();
+  if(!v){if(manual)toast('No connection — try again later');return}
+  if(!APP.version){APP=v;if(manual)toast('You’re up to date');return}
+  if(v.version!==APP.version){updateReady=v;updDismissed=false;render();if(manual)toast('Update found')}
+  else if(manual)toast('You’re up to date (v'+APP.version+')')}
+function updateBanner(){if(!updateReady||updDismissed)return'';
+  return`<div style="position:fixed;left:10px;right:10px;top:calc(10px + env(safe-area-inset-top));z-index:15;max-width:600px;margin:0 auto;background:var(--accent);color:var(--accent-ink);border-radius:14px;padding:10px 10px 10px 14px;display:flex;align-items:center;gap:10px;box-shadow:var(--shadow)">
+  <div class="grow"><b>New version ${esc(updateReady.version)}</b><div style="font-size:13px;opacity:.85;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(updateReady.notes||'Tap Update to get it')}</div></div>
+  <button class="btn sm" style="background:transparent;color:inherit" data-a="laterUpdate">Later</button><button class="btn sm" style="background:rgba(255,255,255,.95);color:#0b3d24" data-a="applyUpdate">Update</button></div>`}
+/* hooks the Android app calls */
+window.ocheUpdateFound=s=>{try{updateReady=JSON.parse(s);updDismissed=false;render()}catch(e){}};
+window.ocheUpdateNone=(manual,why)=>{if(!manual)return;toast(why==='nourl'?'Updates aren’t set up yet':why==='nosite'?'No updates published yet':why==='offline'?'No connection — try again later':'You’re up to date (v'+APP.version+')')};
+window.ocheToast=m=>toast(m);
+window.ocheResume=()=>{checkUpdate(false);keepAwake(S.view==='game')};
+window.ocheBack=()=>{if(modal.innerHTML){closeModal(false);return true}if(S.view!=='home'){S.view='home';render();keepAwake(false);return true}return false};
+A.setUpdUrl=async()=>{const v=await ask({title:'Update address',body:'The web address updates are published to (the GitHub Pages site).',input:NATIVE.getUpdateUrl(),ph:'https://your-name.github.io/oche',ok:'Save'});if(v!=null){NATIVE.setUpdateUrl(v);render();checkUpdate(true)}};
+A.applyUpdate=async()=>{if(NATIVE){toast('Downloading update…');try{NATIVE.applyUpdate()}catch(e){}return}toast('Updating…');try{const r=await navigator.serviceWorker.getRegistration();if(r)await r.update()}catch(e){}location.reload()};
+A.laterUpdate=()=>{updDismissed=true;render()};
+A.checkUpdate=()=>checkUpdate(true);
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')checkUpdate(false)});
+setInterval(()=>checkUpdate(false),20*60*1000);
+const _render=render;render=function(){_render();if(updateReady&&!updDismissed)app.insertAdjacentHTML('beforeend',updateBanner())};
+
+/* ======================= boot ======================= */
+applyTheme();initCast();initVersion();
+if(db.current&&location.hash!=='#home'){S.view='game';history.replaceState({v:'home'},'');history.pushState({v:'game'},'');keepAwake(true)}
+render();
+if(!NATIVE&&'serviceWorker' in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('sw.js').catch(()=>{});
+</script>
+</body>
+</html>
