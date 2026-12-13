@@ -392,11 +392,12 @@ const TRASH=[
   "Shout-out to the drywall for taking one for the team. Thanks, {name}."
 ];
 /* Each saying is used at most once per game (remembered on the game, so it survives a reload).
-   Once every saying has been used, the announcer stops trash talking for the rest of that game. */
+   Once every saying has been used, the announcer says TRASH_BYE once and then stops trash talking for the rest of that game. */
+const TRASH_BYE="I just cannot with you right now, bye.";
 function trashTalk(g,turns,name){if(!db.settings.trash||!turns.length)return'';
   let z=0;for(let i=turns.length-1;i>=0&&!turns[i];i--)z++;
   if(z<TRASH_AFTER)return'';
-  const used=g.trash||(g.trash=[]);const pool=TRASH.map((_,i)=>i).filter(i=>!used.includes(i));if(!pool.length)return'';
+  const used=g.trash||(g.trash=[]);const pool=TRASH.map((_,i)=>i).filter(i=>!used.includes(i));if(!pool.length){if(g.trashBye)return'';g.trashBye=1;return TRASH_BYE}
   const i=pool[Math.floor(Math.random()*pool.length)];used.push(i);
   return TRASH[i].replace(/\{name\}/g,name).replace(/\{rounds\}/g,z)}
 
