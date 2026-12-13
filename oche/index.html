@@ -680,6 +680,8 @@ const _render=render;render=function(){_render();if(updateReady&&!updDismissed)a
 
 /* ======================= boot ======================= */
 applyTheme();initCast();initVersion();
+/* the Android app asks for an update check when it resumes, but on a cold start that happens before this page has loaded, so check here too */
+if(NATIVE)checkUpdate(false);
 if(db.current&&location.hash!=='#home'){S.view='game';history.replaceState({v:'home'},'');history.pushState({v:'game'},'');keepAwake(true)}
 render();
 if(!NATIVE&&'serviceWorker' in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('sw.js').catch(()=>{});
