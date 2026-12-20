@@ -155,10 +155,12 @@ table.lb{width:100%;border-collapse:collapse;font-size:14px}
 .slot.f{border-style:solid;border-color:transparent;background:var(--surface2)}
 .slot.next{border-color:var(--accent)}
 .slot.miss{color:var(--muted)}
-.gacts{display:grid;grid-template-columns:1fr 2fr 1fr;gap:8px;padding:4px 10px 10px}
+.gacts{display:grid;grid-template-columns:1fr 2fr .8fr 1fr;gap:8px;padding:4px 10px 10px}
 .gacts .btn{min-height:58px;flex-direction:column;gap:0;font-size:14px}
 .gacts .out{background:var(--surface3);font-size:22px;letter-spacing:.06em}
 .gacts .out small{font-size:11px;letter-spacing:0;color:var(--muted);font-weight:600}
+.gacts .out3{background:var(--surface3);font-size:15px;font-weight:800;letter-spacing:.04em;line-height:1.1}
+.gacts .out3 small{font-size:10px;letter-spacing:0;color:var(--muted);font-weight:600}
 /* results */
 .trophy{text-align:center;padding:24px 0 8px}
 .trophy .big{font-size:56px;line-height:1}
@@ -178,7 +180,7 @@ table.lb{width:100%;border-collapse:collapse;font-size:14px}
  .gbar{padding:12px 14px}.gbar .ttl{font-size:20px}.gbar .ttl small{font-size:14px}
  .turn{padding:16px 14px 10px}.turn .who{font-size:20px}.turn .who small{font-size:14px}
  .slot{width:100px;height:54px;font-size:20px}.slot.gb,.slot.rb{font-size:15px}
- .gacts{padding:8px 14px 16px;gap:12px}.gacts .btn{min-height:80px;font-size:17px}.gacts .out{font-size:30px}.gacts .out small{font-size:13px}
+ .gacts{padding:8px 14px 16px;gap:12px}.gacts .btn{min-height:80px;font-size:17px}.gacts .out{font-size:30px}.gacts .out3{font-size:20px}.gacts .out small{font-size:13px}
 }
 </style>
 </head>
@@ -349,8 +351,9 @@ function announceDart(g,r0,r1,th,p){
     if(r0.marks[p][th.t]<3&&r1.marks[p][th.t]>=3)s+=', '+(th.t===25?'bull':th.t)+' closed';
     if(g.mode==='standard'){const d=r1.pts[p]-r0.pts[p];if(d>0)s+=', '+d+' points'}
     else if(g.mode==='cutthroat'){const d=r1.pts.reduce((a,v,i)=>a+(i===p?0:v-r0.pts[i]),0);if(d>0)s+=', '+d+' points to the others'}
+    if(th.t===25&&th.m===2&&r1.per[p].eff>r0.per[p].eff)s+='. Yeah brah, Red Bull gives ya wings!';
   }
-  return s+'.'}
+  return /[!.]$/.test(s)?s:s+'.'}
 function turnWords(g,r1,p){const tm=r1.per[p].turns[r1.per[p].turns.length-1]||0;
   const nx=P(g.players[gameStatus(g).p]).name;
   const sum=g.players.length>1?(tm?`${P(g.players[p]).name}, ${tm} mark${tm===1?'':'s'}.`:`No marks for ${P(g.players[p]).name}.`):(tm?`${tm} mark${tm===1?'':'s'} that round.`:'No marks that round.');
@@ -452,7 +455,7 @@ function gameStatus(g){const n=g.players.length,len=g.throws.length;return{p:Mat
 function vGame(){
   const g=db.current,r=replay(g),st=gameStatus(g),n=g.players.length;
   let h=`<div class="game" style="--n:${n}"><div class="gbar"><button class="icon-btn" data-a="home">${I.back}</button><div class="ttl">Round ${st.round}<small>${MODES[g.mode].n} Cricket</small></div>${canSpeak?`<button class="icon-btn" data-a="toggleVoice" aria-label="Announcer on/off">${db.settings.voice?I.spk:I.mute}</button>`:''}${castBtn()}<button class="icon-btn" data-a="gameMenu">${I.more}</button></div><div class="board">`;
-  h+=`<div class="brow head">${g.players.map((id,i)=>{const p=P(id);return`<div class="ph ${i===st.p?'cur':''}" style="--pc:${p.color}"><div class="nm">${esc(p.name)}</div><div class="pt">${g.mode==='noscore'?TARGETS.filter(t=>r.marks[i][t]>=3).length+'<span style="font-size:12px">/7</span>':r.pts[i]}</div><div class="mp">Accuracy ${r.per[i].darts?pct(r.per[i].hitPct):'–'}</div></div>`}).join('')}<div style="grid-column:span 2"></div></div>`;
+  h+=`<div class="brow head">${g.players.map((id,i)=>{const p=P(id);return`<div class="ph ${i===st.p?'cur':''}" style="--pc:${p.color}" data-a="rename" data-id="${id}" role="button" aria-label="Rename ${esc(p.name)}"><div class="nm">${esc(p.name)}</div><div class="pt">${g.mode==='noscore'?TARGETS.filter(t=>r.marks[i][t]>=3).length+'<span style="font-size:12px">/7</span>':r.pts[i]}</div><div class="mp">Accuracy ${r.per[i].darts?pct(r.per[i].hitPct):'–'}</div></div>`}).join('')}<div style="grid-column:span 2"></div></div>`;
   /* Each player's box shows the number and is the single button (counts for whoever is throwing).
      It fills a third per mark in the player's colour; full = closed for them and scoring.
      When every player has closed a number the row turns grey & hatched but stays tappable (no score). */
@@ -471,7 +474,7 @@ function vGame(){
   else if(st.dart){const tm=r.per[st.p].turns[r.per[st.p].turns.length-1]||0;sub=`${tm} mark${tm===1?'':'s'} this turn`}
   else sub='Dart 1 of 3';
   h+=`<div class="turn"><span class="dot" style="background:${cur.color};width:14px;height:14px"></span><div class="who">${esc(cur.name)}<small>${sub}</small></div>${[0,1,2].map(k=>{const d=turnDarts[k];return d?`<div class="slot f ${d.t?'':'miss'} ${d.t===25?(d.m===2?'rb':'gb'):''}">${dartLabel(d)}</div>`:`<div class="slot ${k===st.dart?'next':''}"></div>`}).join('')}</div>`;
-  h+=`<div class="gacts"><button class="btn" data-a="undo" ${g.throws.length?'':'disabled'}>${I.undo}Undo</button><button class="btn out" data-a="miss">OUT<small>missed / no score</small></button><button class="btn" data-a="endTurn">${I.next}${st.dart?'End turn':'Skip'}</button></div></div>`;
+  h+=`<div class="gacts"><button class="btn" data-a="undo" ${g.throws.length?'':'disabled'}>${I.undo}Undo</button><button class="btn out" data-a="miss">OUT<small>missed / no score</small></button><button class="btn out3" data-a="missAll">${3-st.dart===3?'TRIPLE<br>OUT':'OUT ×'+(3-st.dart)}<small>${3-st.dart===1?'last dart':'rest of turn'}</small></button><button class="btn" data-a="endTurn">${I.next}${st.dart?'End turn':'Skip'}</button></div></div>`;
   return h;
 }
 
@@ -604,6 +607,7 @@ const A={
   start:()=>{let ids=S.setup.sel.slice();if(!ids.length)return;if(S.setup.random)for(let i=ids.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[ids[i],ids[j]]=[ids[j],ids[i]]}history.replaceState({v:'home'},'');startGame(ids,S.setup.mode);say(ids.length>1?`Game on. ${P(ids[0]).name} to shoot first.`:`Practice. Good luck, ${P(ids[0]).name}.`)},
   hit:el=>{buzz();play([{t:+el.dataset.t,m:+el.dataset.m}])},
   miss:()=>{buzz(25);play([{t:0,m:0}])},
+  missAll:()=>{const g=db.current;if(!g)return;const k=3-g.throws.length%3;buzz(25);play(Array.from({length:k},()=>({t:0,m:0})))},
   endTurn:()=>{const g=db.current,k=3-g.throws.length%3;buzz(20);play(Array.from({length:k},()=>({t:0,m:0,a:1})),'End of turn.')},
   undo:()=>{undo(db.current);buzz(8);hush();const g=db.current,st=gameStatus(g);say(`Undone. ${P(g.players[st.p]).name}, dart ${st.dart+1}.`);save();render()},
   toggleVoice:()=>{db.settings.voice=!db.settings.voice;save();if(!db.settings.voice)hush();else say('Announcer on.');render()},
@@ -624,7 +628,9 @@ const A={
   range:el=>{S.range=el.dataset.r;render()},
   openGame:el=>{if(S.view!=='history'){S.open=el.dataset.id;go('history');return}S.open=S.open===el.dataset.id?null:el.dataset.id;render()},
   delGame:async el=>{if(await ask({title:'Delete this game?',body:'It will be removed from history and everyone’s stats. This can’t be undone.',ok:'Delete',danger:true})){db.games=db.games.filter(g=>g.id!==el.dataset.id);save();render()}},
-  rename:async el=>{const p=P(el.dataset.id);const v=await ask({title:'Rename player',input:p.name,ok:'Save'});if(v){p.name=v;save();render()}},
+  rename:async el=>{const p=P(el.dataset.id);let v=await ask({title:'Edit name',input:p.name,ok:'Save'});v=typeof v==='string'?v.trim():'';if(!v||v===p.name)return;
+    if(db.players.some(x=>x!==p&&!x.archived&&x.name.toLowerCase()===v.toLowerCase())){toast(v+' already exists');return}
+    p.name=v;save();render();toast('Renamed to '+v)},
   recolor:el=>{const p=P(el.dataset.id);p.color=COLORS[(COLORS.indexOf(p.color)+1)%COLORS.length];save();render()},
   delPlayer:async el=>{const p=P(el.dataset.id),has=db.games.some(g=>g.players.includes(p.id));
     if(await ask({title:`Remove ${p.name}?`,body:has?'Their past games stay in history, but they’ll be hidden from player lists and the leaderboard. Adding the same name again brings them back.':'They have no games yet.',ok:'Remove',danger:true})){if(has)p.archived=true;else db.players=db.players.filter(x=>x.id!==p.id);S.setup.sel=S.setup.sel.filter(i=>i!==p.id);save();render()}},
