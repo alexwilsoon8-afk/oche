@@ -200,7 +200,7 @@ const MODES={standard:{n:'Standard',d:'Close 15–20 and Bull. Extra hits on a n
 const KEY='oche.v1';
 let db=load();
 function load(){try{const d=JSON.parse(localStorage.getItem(KEY));if(d&&d.players){d.settings=Object.assign(defSettings(),d.settings);return d}}catch(e){}return{players:[],games:[],current:null,settings:defSettings()}}
-function defSettings(){return{theme:'system',haptics:true,awake:true,voice:true,trash:true,voiceURI:'',rate:1}}
+function defSettings(){return{theme:'system',haptics:true,awake:true,voice:true,voiceURI:'',rate:1}}
 function save(){localStorage.setItem(KEY,JSON.stringify(db))}
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -357,52 +357,7 @@ function announceDart(g,r0,r1,th,p){
 function turnWords(g,r1,p){const tm=r1.per[p].turns[r1.per[p].turns.length-1]||0;
   const nx=P(g.players[gameStatus(g).p]).name;
   const sum=g.players.length>1?(tm?`${P(g.players[p]).name}, ${tm} mark${tm===1?'':'s'}.`:`No marks for ${P(g.players[p]).name}.`):(tm?`${tm} mark${tm===1?'':'s'} that round.`:'No marks that round.');
-  const tt=trashTalk(g,r1.per[p].turns,P(g.players[p]).name);
-  return sum+(tt?' '+tt:'')+(g.players.length>1?` Next to shoot, ${nx}.`:` Round ${gameStatus(g).round}.`)}
-/* Trash talk: once a player has scored nothing (no marks, no points) for TRASH_AFTER rounds in a row,
-   the announcer has a go at them by name after every scoreless round until they hit something.
-   {name} is the player's name, {rounds} is how many scoreless rounds in a row (2, 3, 4...). */
-const TRASH_AFTER=2;
-const TRASH=[
-  "Nothing again, {name}. Are you aiming at the board or the wall?",
-  "{name}, the dartboard has filed a missing persons report.",
-  "{name}, you're allowed to hit it, you know. It won't bite.",
-  "Go back to Specsavers, {name}.",
-  "Nothing for {name}. Again. I'm running out of ways to say nothing.",
-  "{name}, that's not darts, that's interior decorating.",
-  "Wow, {name}. Three darts, three tourists.",
-  "{name}, those darts deserve a better home.",
-  "{name}, the plaster on that wall is getting more action than the board.",
-  "Breaking news: {name} still hasn't hit anything.",
-  "{name}, maybe try opening your eyes this time.",
-  "{name}, are you being paid to lose? Because it's working.",
-  "{name}, the board is right there. Big round thing. Numbers on it.",
-  "Don't worry, {name}. Participation counts. Apparently.",
-  "{name} has gone full scenic route.",
-  "Is that all you've got, {name}? Because it's nothing.",
-  "Somebody give {name} a bigger board.",
-  "{name}, that was so bad I almost didn't announce it.",
-  "Blank again, {name}. Have you thought about lawn bowls?",
-  "{name}, the darts are going everywhere except where they should.",
-  "Excellent grouping, {name}. Shame it's around the number 0.",
-  "All the gear, no idea, {name}.",
-  "Yeah nah, {name}, I think the board moved on you.",
-  "{name}, were you aiming for the treble, or just trying to give the wall a hug?",
-  "Careful, {name}, you're heating up like a snag on a flat-top.",
-  "Don't stress, {name}, there's always next round. Or next year.",
-  "{name}, did you just throw a dart or try to start a bushfire?",
-  "Right church, wrong pew, {name}.",
-  "Shout-out to the drywall for taking one for the team. Thanks, {name}."
-];
-/* Each saying is used at most once per game (remembered on the game, so it survives a reload).
-   Once every saying has been used, the announcer says TRASH_BYE once and then stops trash talking for the rest of that game. */
-const TRASH_BYE="I just cannot with you right now, bye.";
-function trashTalk(g,turns,name){if(!db.settings.trash||!turns.length)return'';
-  let z=0;for(let i=turns.length-1;i>=0&&!turns[i];i--)z++;
-  if(z<TRASH_AFTER)return'';
-  const used=g.trash||(g.trash=[]);const pool=TRASH.map((_,i)=>i).filter(i=>!used.includes(i));if(!pool.length){if(g.trashBye)return'';g.trashBye=1;return TRASH_BYE}
-  const i=pool[Math.floor(Math.random()*pool.length)];used.push(i);
-  return TRASH[i].replace(/\{name\}/g,name).replace(/\{rounds\}/g,z)}
+  return sum+(g.players.length>1?` Next to shoot, ${nx}.`:` Round ${gameStatus(g).round}.`)}
 
 /* ======================= navigation ======================= */
 function go(v,push=true){S.view=v;if(push&&v!=='home')history.pushState({v},'');render();window.scrollTo(0,0);keepAwake(v==='game')}
@@ -542,7 +497,6 @@ function vSettings(){
   <div class="switch"><span>Keep screen on during games</span><button class="tog ${s.awake?'on':''}" data-a="setTog" data-k="awake"></button></div></div>`;
   if(canSpeak){const vs=voices(),cur=pickVoice();
   h+=`<div class="card"><h2>Announcer</h2><div class="switch"><span>Call out every dart and who's next</span><button class="tog ${s.voice?'on':''}" data-a="toggleVoice"></button></div>
-  <div class="switch"><span>Trash talk after ${TRASH_AFTER} scoreless rounds in a row</span><button class="tog ${s.trash?'on':''}" data-a="setTog" data-k="trash"></button></div>
   ${vs.length?`<div style="margin:6px 0 10px"><div class="muted" style="font-size:13px;margin:0 2px 6px">Voice / accent</div><select onchange="A.voicePick(this)" style="width:100%;height:46px;border-radius:12px;border:1px solid var(--line);background:var(--surface2);color:var(--text);padding:0 10px;font:inherit">${vs.map(v=>`<option value="${esc(v.id)}" ${cur&&cur.id===v.id?'selected':''}>${esc(v.label)}</option>`).join('')}</select></div>`:`<p class="muted" style="font-size:13px;margin:6px 2px 10px">Loading voices…</p>`}
   <div class="seg">${[[0.85,'Slow'],[1,'Normal'],[1.2,'Fast']].map(([r,l])=>`<button class="${(s.rate||1)===r?'on':''}" data-a="rate" data-r="${r}">${l}</button>`).join('')}</div>
   <button class="btn block sm" style="margin-top:10px" data-a="testVoice">${I.spk} Test announcer</button></div>`}
